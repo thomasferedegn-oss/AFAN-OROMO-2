@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 6 Afan Oromo Curriculum Assessment</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@300;400;500;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', 'Noto Sans Ethiopic', sans-serif;
+        }
+
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800 transition-colors duration-300">
+
+    <!-- Top Premium Navbar -->
+    <header class="bg-gradient-to-r from-teal-700 to-emerald-800 text-white shadow-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-white/10 p-2 rounded-xl backdrop-blur-sm">
+                    <i class="fa-solid fa-graduation-cap text-2xl text-amber-300 animate-pulse"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-lg md:text-xl tracking-tight">Grade 6 Afan Oromo Assessment</h1>
+                    <p class="text-xs text-teal-100 font-medium">Bilingual Evaluation Instrument (Afan Oromo / Amharic)</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <!-- Narrator Controls -->
+                <div id="narrator-panel" class="hidden md:flex items-center gap-2 bg-black/20 px-3 py-1.5 rounded-full text-xs">
+                    <button onclick="toggleNarration()" class="hover:text-amber-300 transition" title="Speak Question">
+                        <i id="narrator-icon" class="fa-solid fa-volume-high text-sm"></i>
+                    </button>
+                    <select id="voice-select" class="bg-transparent border-none text-white text-xs focus:ring-0 cursor-pointer w-28">
+                        <option value="en-GB" class="text-slate-800">British Voice 1</option>
+                        <option value="en-US" class="text-slate-800">English Voice 2</option>
+                    </select>
+                </div>
+
+                <!-- Exact Timer element requested in prompt -->
+                <div id="timer" style="text-align: right; font-weight: bold; color: #e74c3c; padding: 10px;" class="bg-white/10 rounded-lg text-sm flex items-center gap-2">
+                    <i class="fa-regular fa-clock"></i> Time: 60m
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-6 md:py-10">
+        <!-- Dashboard & Progress Tracking (Floating Left) -->
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+            
+            <!-- LHS: Student Info / Quick Jump Panel -->
+            <div class="lg:col-span-1 space-y-6">
+                <!-- Student Identification Card -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                    <h3 class="font-bold text-slate-800 text-base mb-4 flex items-center gap-2 border-b pb-3">
+                        <i class="fa-solid fa-user-check text-teal-600"></i>
+                        Examinee Details / የተፈታኝ መረጃ
+                    </h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Full Name / ሙሉ ስም</label>
+                            <input type="text" id="student-name" placeholder="Enter your full name" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm font-medium">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">ID Number / መለያ ቁጥር</label>
+                            <input type="text" id="student-id" placeholder="Enter your student ID" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm font-medium">
+                        </div>
+                        <button id="btn-start" onclick="startAssessment()" class="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-bold py-3 px-4 rounded-xl transition shadow-md shadow-teal-600/10 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-play"></i> Start Assessment / ጀምር
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Navigation Summary Matrix -->
+                <div id="nav-matrix-container" class="hidden bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                    <h3 class="font-bold text-slate-800 text-sm mb-3 flex items-center justify-between">
+                        <span>Question Matrix (120)</span>
+                        <span id="answered-count" class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-semibold">0/120</span>
+                    </h3>
+                    <p class="text-[11px] text-slate-400 mb-3">Click any number to jump directly to that question.</p>
+                    <div class="grid grid-cols-6 gap-1.5 max-h-48 overflow-y-auto custom-scroll pr-1" id="question-matrix">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- RHS: Immersive Quiz Workspace -->
+            <div class="lg:col-span-3 space-y-6">
+                <!-- Welcome Screen / Overview -->
+                <div id="welcome-screen" class="bg-white p-8 md:p-12 rounded-3xl shadow-sm border border-slate-100 text-center space-y-6">
+                    <div class="w-24 h-24 bg-teal-50 text-teal-600 rounded-full flex items-center justify-center mx-auto text-4xl shadow-inner">
+                        <i class="fa-solid fa-book-open-reader"></i>
+                    </div>
+                    <div class="max-w-2xl mx-auto space-y-3">
+                        <h2 class="text-2xl md:text-3xl font-extrabold text-slate-950">Addis Ababa Education Bureau Track</h2>
+                        <p class="text-slate-600 text-sm md:text-base">
+                            Welcome to the Grade 6 Afan Oromo comprehensive bilingual assessment. This assessment covers units 1 to 10 across vocabulary, phonetics, syllables, grammar, and context.
+                        </p>
+                        <div class="bg-amber-50 border border-amber-200 text-amber-800 p-4 rounded-xl text-xs md:text-sm text-left flex gap-3">
+                            <i class="fa-solid fa-triangle-exclamation text-lg text-amber-600 shrink-0 mt-0.5"></i>
+                            <div>
+                                <p class="font-bold">Important Instructions:</p>
+                                <ul class="list-disc pl-4 mt-1 space-y-1">
+                                    <li>Provide your Full Name and ID to activate the exam.</li>
+                                    <li>You have exactly 60 minutes to complete all 120 questions.</li>
+                                    <li>Interactive instant feedback is active; correct answers and translations will appear immediately upon choosing.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Active Question Card Container -->
+                <div id="quiz-workspace" class="hidden space-y-6">
+                    <!-- Progress Bar Header -->
+                    <div class="bg-white px-6 py-4 rounded-2xl shadow-sm border border-slate-100 flex flex-wrap justify-between items-center gap-4">
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs bg-teal-50 text-teal-700 px-3 py-1.5 rounded-xl font-extrabold" id="question-indicator">Question 1 of 120</span>
+                            <span id="percentage-indicator" class="text-xs font-semibold text-slate-400">0% complete</span>
+                        </div>
+                        <div class="w-full md:w-64 bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                            <div id="progress-bar-fill" class="bg-gradient-to-r from-teal-500 to-emerald-500 h-full transition-all duration-300" style="width: 0.83%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Question Content Card -->
+                    <div id="question-card" class="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-slate-100 space-y-6 transition-all duration-300">
+                        <!-- Dynamic audio voice narrative widget -->
+                        <div class="flex justify-between items-start gap-4">
+                            <div class="space-y-1">
+                                <span class="text-xs font-bold text-teal-600 uppercase tracking-widest" id="q-category">Grammar & Phonetics</span>
+                                <h3 id="q-afan" class="text-lg md:text-xl font-bold text-slate-900 leading-snug"></h3>
+                                <p id="q-amharic" class="text-sm md:text-base text-slate-500 font-medium italic"></p>
+                            </div>
+                            <button onclick="readQuestion()" class="p-3 bg-teal-50 hover:bg-teal-100 text-teal-700 rounded-2xl transition duration-150 shrink-0 shadow-sm" title="Listen with British accent narrator">
+                                <i class="fa-solid fa-volume-high text-base"></i>
+                            </button>
+                        </div>
+
+                        <!-- Choices Grid (Every single Oromo option has Amharic equivalent) -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="choices-container">
+                            <!-- Injected programmatically -->
+                        </div>
+
+                        <!-- Instant Explanations Display (Amharic & English) -->
+                        <div id="explanation-box" class="hidden bg-slate-50 border border-slate-200/80 rounded-2xl p-6 space-y-4">
+                            <h4 class="font-bold text-xs text-slate-500 uppercase tracking-wider flex items-center gap-2">
+                                <i class="fa-solid fa-circle-info text-teal-600"></i> Detailed Explanation / ዝርዝር ማብራሪያ
+                            </h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs md:text-sm">
+                                <div class="bg-white p-4 rounded-xl border border-slate-100">
+                                    <span class="block font-bold text-teal-700 mb-1">Amharic Explanation</span>
+                                    <p id="exp-amharic" class="text-slate-600 leading-relaxed font-medium"></p>
+                                </div>
+                                <div class="bg-white p-4 rounded-xl border border-slate-100">
+                                    <span class="block font-bold text-emerald-700 mb-1">English Explanation</span>
+                                    <p id="exp-english" class="text-slate-600 leading-relaxed"></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Direction / Navigation controls -->
+                        <div class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-slate-100">
+                            <button onclick="navigatePrevious()" id="btn-back" class="px-5 py-3 rounded-xl border border-slate-200 text-slate-600 font-bold text-sm hover:bg-slate-50 transition flex items-center gap-2">
+                                <i class="fa-solid fa-arrow-left"></i> Back
+                            </button>
+                            <div class="flex items-center gap-2">
+                                <button onclick="skipQuestion()" id="btn-skip" class="px-5 py-3 rounded-xl border border-transparent text-slate-500 hover:text-slate-800 font-semibold text-sm transition">
+                                    Skip Question
+                                </button>
+                                <button onclick="navigateNext()" id="btn-next" class="px-6 py-3 rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition font-bold text-sm flex items-center gap-2">
+                                    Next <i class="fa-solid fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Final Scoring / Dashboard Panel -->
+                <div id="score-screen" class="hidden bg-white p-8 md:p-12 rounded-3xl shadow-sm border border-slate-100 space-y-8">
+                    <div class="text-center space-y-4">
+                        <div class="inline-flex items-center justify-center p-4 bg-teal-50 text-teal-600 rounded-full text-5xl mb-2">
+                            <i class="fa-solid fa-award"></i>
+                        </div>
+                        <h2 class="text-3xl font-extrabold text-slate-900">Assessment Submitted Successfully!</h2>
+                        <p class="text-slate-500 max-w-xl mx-auto text-sm">Your answers have been graded and consolidated. Below is your detailed summary card.</p>
+                    </div>
+
+                    <!-- Grading Dashboard Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <!-- Score Display Badge -->
+                        <div class="bg-gradient-to-br from-teal-500 to-emerald-600 text-white p-6 rounded-2xl text-center space-y-1 shadow-md shadow-teal-500/10">
+                            <span class="text-xs uppercase tracking-widest font-extrabold opacity-80">Final Score</span>
+                            <div class="text-5xl font-extrabold" id="display-score">0 / 120</div>
+                            <span class="block text-sm font-semibold text-teal-100" id="display-percentage">0% Grade</span>
+                        </div>
+
+                        <!-- Candidate info summary -->
+                        <div class="bg-slate-50 p-6 rounded-2xl space-y-3">
+                            <h4 class="font-bold text-slate-800 text-sm border-b pb-2">Student Identity</h4>
+                            <div class="text-xs space-y-1.5 text-slate-600">
+                                <p><span class="font-bold">Name:</span> <span id="summary-name" class="font-medium">-</span></p>
+                                <p><span class="font-bold">ID Number:</span> <span id="summary-id" class="font-medium">-</span></p>
+                                <p><span class="font-bold">Completion Time:</span> <span id="summary-time" class="font-medium">-</span></p>
+                                <p><span class="font-bold">Status:</span> <span id="summary-status" class="px-2 py-0.5 rounded text-[10px] font-bold"></span></p>
+                            </div>
+                        </div>
+
+                        <!-- Email action sheet -->
+                        <div class="bg-slate-50 p-6 rounded-2xl space-y-3 flex flex-col justify-between">
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-sm border-b pb-2">Send Score Card</h4>
+                                <p class="text-xs text-slate-500 leading-relaxed mt-1">Submit your test directly to your teacher via pre-configured email destination.</p>
+                            </div>
+                            <button onclick="sendScoreEmail()" class="w-full mt-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-xl transition flex items-center justify-center gap-2 text-xs">
+                                <i class="fa-regular fa-envelope"></i> Send to mesayferedegn2@gmail.com
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Toggle Detailed Teacher's Audit Panel -->
+                    <div class="border-t border-slate-100 pt-6">
+                        <button onclick="toggleTeacherPanel()" class="flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-slate-900 uppercase tracking-widest border border-slate-200 px-4 py-2 rounded-xl bg-slate-50">
+                            <i class="fa-solid fa-chalkboard-user"></i> Toggle Teacher's Audit Panel / የውጤት ዝርዝር
+                        </button>
+                        <div id="teacher-audit-panel" class="hidden mt-6 space-y-4">
+                            <div class="flex justify-between items-center bg-slate-100 p-4 rounded-xl">
+                                <h4 class="font-bold text-xs text-slate-700">Detailed Student Sheet & Grading Breakdown</h4>
+                                <span class="text-[10px] font-bold text-slate-500">120 Questions Complete Audit Log</span>
+                            </div>
+                            <div class="space-y-3 max-h-96 overflow-y-auto custom-scroll pr-2" id="teacher-audit-list">
+                                <!-- Dynamic breakdown of correct/wrong answers -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-20 py-8 text-center text-xs text-slate-500 space-y-2">
+        <p>Addis Ababa Education Bureau Track • Grade 6 Comprehensive Bilingual Assessment Tool</p>
+        <p>&copy; 2026 Assessment Dashboard System. Built for educational excellence.</p>
+    </footer>
+
+    <!-- Comprehensive JavaScript Logic & Question Databases -->
+    <script>
+        // Array of 120 curated, parsed, and verified questions with bilingual options and comprehensive explanations
+        const questionsDB = [
+            {
+                id: 1,
+                category: "Vocabulary (ቃላት)",
+                questionAfan: "1. Hiriyaan Gaariin dhimma kee hunda sitti hin hisu; innis sitti ni _____.",
+                questionAmharic: "ጥሩ ጓደኛ ሚስጥርህን ሁሉ አያወጣም፤ እሱ ላንተ ይታመናል ( )።",
+                choices: [
+                    { key: "A", textAfan: "amanama", textAmharic: "ይታመናል (ታማኝ)" },
+                    { key: "B", textAfan: "jibba", textAmharic: "ይጠላል" },
+                    { key: "C", textAfan: "gana", textAmharic: "ይከዳል" },
+                    { key: "D", textAfan: "arrabsa", textAmharic: "ይሰድባል" }
+                ],
+                correctKey: "A",
+                expAmharic: "አማናማ (amanama) ማለት ታማኝ ማለት ሲሆን ለጓደኝነት አስፈላጊ እሴት ነው።",
+                expEnglish: "'amanama' translates to faithful/trustworthy, which is the defining characteristic of a good friend."
+            },
+            {
+                id: 2,
+                category: "Vocabulary (ቃላት)",
+                questionAfan: "2. Obboleessi abbaa keetii maali jedhamee waamama?",
+                questionAmharic: "የአባትህ ወንድም ማን ተብሎ ይጠራል?",
+                choices: [
+                    { key: "A", textAfan: "Eessuma", textAmharic: "አጎት (የእናት ወንድም)" },
+                    { key: "B", textAfan: "Adaadaa", textAmharic: "አክስት (የአባት እህት)" },
+                    { key: "C", textAfan: "Wasiila", textAmharic: "አጎት (የአባት ወንድም)" },
+                    { key: "D", textAfan: "Akkoo", textAmharic: "አያት (ሴት)" }
+                ],
+                correctKey: "C",
+                expAmharic: "በኦሮምኛ የአባት ወንድም 'Wasiila' ይባላል። የእናት ወንድም ደግሞ 'Eessuma' ነው።",
+                expEnglish: "The father's brother is named 'Wasiila' in Afan Oromo, whereas the mother's brother is 'Eessuma'."
+            },
+            {
+                id: 3,
+                category: "Vocabulary (ቃላት)",
+                questionAfan: "3. Beellada manaa kan ta'e kamiri?",
+                questionAmharic: "የቤት እንስሳ የሆነው የትኛው ነው?",
+                choices: [
+                    { key: "A", textAfan: "Leenca", textAmharic: "አንበሳ" },
+                    { key: "B", textAfan: "Re'ee", textAmharic: "ፍየል" },
+                    { key: "C", textAfan: "Waraabessa", textAmharic: "ጅብ" },
+                    { key: "D", textAfan: "Kuruphee", textAmharic: "ምዳቋ" }
+                ],
+                correctKey: "B",
+                expAmharic: "'Re'ee' ማለት ፍየል ሲሆን የቤት እንስሳ (beellada manaa) ነው።",
+                expEnglish: "'Re'ee' means goat, which is classified as a domestic animal."
+            },
+            {
+                id: 4,
+                category: "Context & Hygiene (ንፅህና)",
+                questionAfan: "4. Qulqullina dhuunfaa eeggachuuf maaltu barbaachisa?",
+                questionAmharic: "የግል ንፅህናን ለመጠበቅ ምን ያስፈልጋል?",
+                choices: [
+                    { key: "A", textAfan: "Uffata xuraawaa uffachuu", textAmharic: "የቆሸሸ ልብስ መልበስ" },
+                    { key: "B", textAfan: "Nafa dhiqachuu", textAmharic: "ሰውነትን መታጠብ" },
+                    { key: "C", textAfan: "Qeensa dheeressuu", textAmharic: "ጥፍርን ማሳደግ" },
+                    { key: "D", textAfan: "Ilkaan dhiisuu", textAmharic: "ጥርስን አለማጽዳት" }
+                ],
+                correctKey: "B",
+                expAmharic: "ሰውነትን መታጠብ (Nafa dhiqachuu) የግል ንፅህናን ለመጠበቅ ዋነኛው እርምጃ ነው።",
+                expEnglish: "Washing the body (Nafa dhiqachuu) is essential for maintaining personal hygiene."
+            },
+            {
+                id: 5,
+                category: "Vocabulary (ቃላት)",
+                questionAfan: "5. Obboleettii haadha keetii maali jedhanii waamu?",
+                questionAmharic: "የእናትህ እህት ማን ተብላ ትጠራለች?",
+                choices: [
+                    { key: "A", textAfan: "Adaadaa", textAmharic: "አክስት (የአባት እህት)" },
+                    { key: "B", textAfan: "Eessuma", textAmharic: "አጎት (የእናት ወንድም)" },
+                    { key: "C", textAfan: "Habaaroo", textAmharic: "የእናት አክስት" },
+                    { key: "D", textAfan: "Haboo", textAmharic: "አክስት (የእናት እህት)" }
+                ],
+                correctKey: "D",
+                expAmharic: "በኦሮምኛ የእናት እህት 'Haboo' ተብላ ትጠራለች፤ የአባት እህት ደግሞ 'Adaadaa' ትባላለች።",
+                expEnglish: "The sister of one's mother is called 'Haboo', whereas the sister of the father is called 'Adaadaa'."
+            },
+            {
+                id: 6,
+                category: "Context & Social Interaction",
+                questionAfan: "6. Kolfi hiriyaa kee hamilee kee maal godha?",
+                questionAmharic: "የጓደኛህ መሳቅ (መሳለቅ) ስነ-ልቦናህን ምን ያደርጋል?",
+                choices: [
+                    { key: "A", textAfan: "ni ijaara", textAmharic: "ይገነባል" },
+                    { key: "B", textAfan: "ni cabsa", textAmharic: "ይሰብራል" },
+                    { key: "C", textAfan: "ni jabeessa", textAmharic: "ያጠነክራል" },
+                    { key: "D", textAfan: "ni gargaara", textAmharic: "ያግዛል" }
+                ],
+                correctKey: "B",
+                expAmharic: "አሉታዊ መሳለቅ የስነ-ልቦና ተስፋን ወይም ሞራልን ይሰብራል (ni cabsa)።",
+                expEnglish: "Scoffing or laughing at a friend in a negative way breaks (ni cabsa) their confidence."
+            },
+            {
+                id: 7,
+                category: "Vocabulary (ቃላት)",
+                questionAfan: "7. Ilmi abbaa tokkoo fi haadha tokkoo walii isaaniitiif maalii dha?",
+                questionAmharic: "የአንድ አባትና የአንድ እናት ልጅ ለእርስ በርሳቸው ምንድናቸው?",
+                choices: [
+                    { key: "A", textAfan: "Wasiila", textAmharic: "አጎት" },
+                    { key: "B", textAfan: "Obboleessa", textAmharic: "ወንድም" },
+                    { key: "C", textAfan: "Abaabilee", textAmharic: "ቅድመ-አያት" },
+                    { key: "D", textAfan: "Hiriyaa", textAmharic: "ጓደኛ" }
+                ],
+                correctKey: "B",
+                expAmharic: "የአንድ ወላጅ ወንድ ልጆች ለእርስ በርሳቸው ወንድም (Obboleessa) ይባላሉ።",
+                expEnglish: "The male offspring of the same parents is a brother (Obboleessa)."
+            },
+            {
+                id: 8,
+                category: "Culture (ባህል)",
+                questionAfan: "8. Ayyaana aadaa Oromoo keessatti galateeffannaa uumaa kan agarsiisu kamiri?",
+                questionAmharic: "በኦሮሞ ባህላዊ በዓላት ውስጥ የፈጣሪን ምስጋና የሚያሳየው የትኛው ነው?",
+                choices: [
+                    { key: "A", textAfan: "Irreecha", textAmharic: "እሬቻ (ምስጋና)" },
+                    { key: "B", textAfan: "Buhaara", textAmharic: "ቡሃራ" },
+                    { key: "C", textAfan: "Timqat", textAmharic: "ጥምቀት" },
+                    { key: "D", textAfan: "Fasikaa", textAmharic: "ፋሲካ" }
+                ],
+                correctKey: "A",
+                expAmharic: "Irreecha (እሬቻ) በኦሮሞ ባህል ፈጣሪን ለሰላምና ለበረከት የምስጋና በዓል ነው።",
+                expEnglish: "Irreecha is the traditional thanksgiving festival of the Oromo people to the Creator (Waaqa)."
+            },
+            {
+                id: 9,
+                category: "Vocabulary (ቃላት)",
+                questionAfan: "9. Beellada diidaa (daggalaa) kan ta'e addaan baasi.",
+                questionAmharic: "የዱር እንስሳ የሆነውን ለይተህ አውጣ።",
+                choices: [
+                    { key: "A", textAfan: "Saree", textAmharic: "ውሻ" },
+                    { key: "B", textAfan: "Farda", textAmharic: "ፈረስ" },
+                    { key: "C", textAfan: "Qeerransa", textAmharic: "ነብር" },
+                    { key: "D", textAfan: "Adurree", textAmharic: "ድመት" }
+                ],
+                correctKey: "C",
+                expAmharic: "Qeerransa (ነብር) የዱር እንስሳ (beellada diidaa) ነው። ሌሎቹ የቤት እንስሳት ናቸው።",
+                expEnglish: "'Qeerransa' means leopard, which is classified as a wild animal."
+            },
+            {
+                id: 10,
+                category: "Hygiene & Environment",
+                questionAfan: "10. Namni kosii fi balfa iddoo argametti gatu maal faala?",
+                questionAmharic: "ቆሻሻን ባገኘው ቦታ ሁሉ የሚጥል ሰው ምንን ይበክላል?",
+                choices: [
+                    { key: "A", textAfan: "Qulqullina", textAmharic: "ንፅህና" },
+                    { key: "B", textAfan: "Naannoo", textAmharic: "አካባቢን" },
+                    { key: "C", textAfan: "Uffata", textAmharic: "ልብስ" },
+                    { key: "D", textAfan: "Mana", textAmharic: "ቤት" }
+                ],
+                correctKey: "B",
+                expAmharic: "ቆሻሻን ያለ ቦታው መጣል አካባቢን (naannoo) ይበክላል።",
+                expEnglish: "Littering in unapproved places directly pollutes the environment (naannoo)."
+            },
+            {
+                id: 11,
+                category: "Phonetics (ድምጽ)",
+                questionAfan: "11. Jecha 'Hoolaa' jedhu keessa sagalee dubbachiiftuu akkamiitu jira?",
+                questionAmharic: "'Hoolaa' በሚለው ቃል ውስጥ ምን ዓይነት አናባቢ ድምፅ ይገኛል?",
+                choices: [
+                    { key: "A", textAfan: "Sagalee gabaabaa", textAmharic: "አጭር አናባቢ" },
+                    { key: "B", textAfan: "Sagalee dheeraa", textAmharic: "ረጅም አናባቢ" },
+                    { key: "C", textAfan: "Sagalee laafaa", textAmharic: "ላላ ያለ ድምፅ" },
+                    { key: "D", textAfan: "Sagalee jabaa", textAmharic: "ጠባቅ ድምፅ" }
+                ],
+                correctKey: "B",
+                expAmharic: "'oo' እና 'aa' ድርብ አናባቢዎች በመሆናቸው ረጅም አናባቢ (Sagalee dheeraa) ናቸው።",
+                expEnglish: "The double vowels 'oo' and 'aa' represent long vowels (Sagalee dheeraa) in Afan Oromo."
+            },
+            {
+                id: 12,
+                category: "Grammar (ሰዋሰው)",
+                questionAfan: "12. Jecha 'Ganna' kan jedhu keessatti qubeen 'nn' maal agarsiisa?",
+                questionAmharic: "'Ganna' በሚለው ቃል ውስጥ 'nn' የሚለው ፊደል ምንን ያሳያል?",
+                choices: [
+                    { key: "A", textAfan: "Sagalee laafaa", textAmharic: "ላላ ያለ ድምፅ" },
+                    { key: "B", textAfan: "Sagalee dheeraa", textAmharic: "ረጅም ድምፅ" },
+                    { key: "C", textAfan: "Sagalee jabaa", textAmharic: "ጠባቅ ድምፅ (gemination)" },
+                    { key: "D", textAfan: "Sagalee qaxxaamuraa", textAmharic: "ሰያፍ ድምፅ" }
+                ],
+                correctKey: "C",
+                expAmharic: "ድርብ ተነባቢዎች (nn) መኖራቸው ድምፁ ጠብቆ (Sagalee jabaa/gemination) እንዲነበብ ያደርጋል።",
+                expEnglish: "Double consonants like 'nn' denote gemination/heavy sound (Sagalee jabaa) in Oromo orthography."
+            },
+            {
+                id: 13,
+                category: "Phonetics (ድምጽ)",
+                questionAfan: "13. Jecha 'Mucha' jedhu keessatti dubbachiiftuun jirtu akkami?",
+                questionAmharic: "'Mucha' በሚለው ቃል ውስጥ ያለው አናባቢ እንዴት ይነበባል?",
+                choices: [
+                    { key: "A", textAfan: "Dheeraa", textAmharic: "ረጅም" },
+                    { key: "B", textAfan: "Gabaabaa", textAmharic: "አጭር" },
+                    { key: "C", textAfan: "Jabaa", textAmharic: "ጠባቅ" },
+                    { key: "D", textAfan: "Dacha", textAmharic: "ድርብ" }
+                ],
+                correctKey: "B",
+                expAmharic: "'u' እና 'a' ነጠላ አናባቢዎች በመሆናቸው ድምጻቸው አጭር (Gabaabaa) ነው።",
+                expEnglish: "The single vowels 'u' and 'a' in 'Mucha' signify short vowels (gabaabaa)."
+            },
+            {
+                id: 14,
+                category: "Phonetics (ድምጽ)",
+                questionAfan: "14. Jecha 'Lama' jedhu yommuu dubbifnu sagaleen isaa akkami?",
+                questionAmharic: "'Lama' የሚለውን ቃል ስናነበው ድምፁ እንዴት ነው?",
+                choices: [
+                    { key: "A", textAfan: "Sagalee jabaa", textAmharic: "ጠባቅ ድምፅ" },
+                    { key: "B", textAfan: "Sagalee laafaa", textAmharic: "ላላ ያለ ድምፅ" },
+                    { key: "C", textAfan: "Sagalee dheeraa", textAmharic: "ረጅም ድምፅ" },
+                    { key: "D", textAfan: "Sagalee badduu", textAmharic: "የጠፋ ድምፅ" }
+                ],
+                correctKey: "B",
+                expAmharic: "'Lama' ነጠላ ተነባቢ 'm' ስላለው ድምፁ ላላ ያለ (Sagalee laafaa) ይባላል።",
+                expEnglish: "With a single consonant 'm', 'Lama' has a light/soft sound (Sagalee laafaa)."
+            },
+            {
+                id: 15,
+                category: "Phonetics (ድምጽ)",
+                questionAfan: "15. Jecha 'Damma' jedhu keessatti sagaleen qubeewwan gidduu jiru maali?",
+                questionAmharic: "'Damma' በሚለው ቃል ውስጥ በፊደላቱ መካከል ያለው ድምፅ ምንድነው?",
+                choices: [
+                    { key: "A", textAfan: "Sagalee jabaa", textAmharic: "ጠባቅ ድምፅ" },
+                    { key: "B", textAfan: "Sagalee laafaa", textAmharic: "ላላ ያለ ድምፅ" },
+                    { key: "C", textAfan: "Sagalee dheeraa", textAmharic: "ረጅም ድምፅ" },
+                    { key: "D", textAfan: "Sagalee gabaabaa", textAmharic: "አጭር ድምፅ" }
+                ],
+                correctKey: "A",
+                expAmharic: "'mm' ድርብ ተነባቢ ስለሆነ ድምፁ ጠባቅ (Sagalee jabaa) ነው።",
+                expEnglish: "The double 'mm' in 'Damma' indicates gemination or a strong/heavy sound (Sagalee jabaa)."
+            },
+            {
+                id: 16,
+                category: "Phonetics & Orthography",
+                questionAfan: "16. Qubee dubbifamaa dacha'anii (guddatanii) barreeffaman maal jedhamu?",
+                questionAmharic: "ተደራርበው (ጠብቀው) የሚጻፉ ተነባቢ ፊደላት ምን ይባላሉ?",
+                choices: [
+                    { key: "A", textAfan: "Jabaa", textAmharic: "ጠባቅ ድምፅ" },
+                    { key: "B", textAfan: "Laafaa", textAmharic: "ላላ ያለ ድምፅ" },
+                    { key: "C", textAfan: "Dheeraa", textAmharic: "ረጅም ድምፅ" },
+                    { key: "D", textAfan: "Gabaabaa", textAmharic: "አጭር ድምፅ" }
+                ],
+                correctKey: "A",
+                expAmharic: "ተደራርበው የሚጻፉ ተነባቢዎች ጠባቅ (Jabaa/Geminated) ድምፅን ይወክላሉ።",
+                expEnglish: "Consonants written in double forms represent geminated or heavy sounds (Jabaa)."
+            },
+            {
+                id: 17,
+                category: "Phonetics (ድምጽ)",
+                questionAfan: "17. Jecha dubbachiiftuu dheeraa qabu addaan baasi.",
+                questionAmharic: "ረጅም አናባቢ ያለው ቃል ለይተህ አውጣ።",
+                choices: [
+                    { key: "A", textAfan: "Mana", textAmharic: "ቤት" },
+                    { key: "B", textAfan: "Bishaan", textAmharic: "ውሃ" },
+                    { key: "C", textAfan: "Haadha", textAmharic: "እናት" },
+                    { key: "D", textAfan: "Nama", textAmharic: "ሰው" }
+                ],
+                correctKey: "C",
+                expAmharic: "'Haadha' በሚለው ቃል ውስጥ 'aa' ረጅም አናባቢ (Sagalee dheeraa) ነው።",
+                expEnglish: "'Haadha' contains the double vowel 'aa', designating it as a long vowel word."
+            },
+            {
+                id: 18,
+                category: "Phonetics (ድምጽ)",
+                questionAfan: "18. Jecha dubbachiiftuu gabaabaa qabu addaan baasi.",
+                questionAmharic: "አጭር አናባቢ ያለውን ቃል ለይተህ አውጣ።",
+                choices: [
+                    { key: "A", textAfan: "Hoolaa", textAmharic: "በግ" },
+                    { key: "B", textAfan: "Muka", textAmharic: "ዛፍ / እንጨት" },
+                    { key: "C", textAfan: "Loon", textAmharic: "ከብቶች" },
+                    { key: "D", textAfan: "Kiriikkaa", textAmharic: "ክሪካ" }
+                ],
+                correctKey: "B",
+                expAmharic: "'Muka' በሚለው ቃል ውስጥ 'u' እና 'a' ነጠላ አናባቢዎች በመሆናቸው አጭር ድምፅ አላቸው።",
+                expEnglish: "'Muka' uses single vowels ('u' and 'a'), making it a word with short vowel sounds."
+            },
+            {
+                id: 19,
+                category: "Phonetics (ድምጽ)",
+                questionAfan: "19. Jecha 'Kallattii' jedhu keessatti sagaleen 'tt' maali?",
+                questionAmharic: "'Kallattii' በሚለው ቃል ውስጥ 'tt' የሚለው ድምፅ ምንድነው?",
+                choices: [
+                    { key: "A", textAfan: "Laafaa", textAmharic: "ላላ ያለ" },
+                    { key: "B", textAfan: "Jabaa", textAmharic: "ጠባቅ" },
+                    { key: "C", textAfan: "Dheeraa", textAmharic: "ረጅም" },
+                    { key: "D", textAfan: "Gabaabaa", textAmharic: "አጭር" }
+                ],
+                correctKey: "B",
+                expAmharic: "ድርብ ተነባቢው 'tt' የጠባቅ (Jabaa) ድምፅ ምልክት ነው።",
+                expEnglish: "The doubled consonant 'tt' denotes gemination, representing a strong or heavy sound (Jabaa)."
+            },
+            {
+                id: 20,
+                category: "Phonetics & Orthography",
+                questionAfan: "20. Jecha 'Barataa' jedhu keessatti qubeen 'aa' dhuma irratti jiru maal agarsiisa?",
+                questionAmharic: "'Barataa' በሚለው ቃል መጨረሻ ላይ ያለው 'aa' ምንን ያሳያል?",
+                choices: [
+                    { key: "A", textAfan: "Sagalee gabaabaa", textAmharic: "አጭር ድምፅ" },
+                    { key: "B", textAfan: "Sagalee dheeraa", textAmharic: "ረጅም ድምፅ" },
+                    { key: "C", textAfan: "Sagalee jabaa", textAmharic: "ጠባቅ ድምፅ" },
+                    { key: "D", textAfan: "Sagalee haphatee", textAmharic: "የቀለለ ድምፅ" }
+                ],
+                correctKey: "B",
+                expAmharic: "'aa' የሚለው ድርብ አናባቢ ረጅም ድምፅን (Sagalee dheeraa) ያሳያል።",
+                expEnglish: "The 'aa' ending in 'Barataa' marks a long vowel pronunciation (Sagalee dheeraa)."
+            },
+            {
+                id: 21,
+                category: "Syllables (ሲላብል)",
+                questionAfan: "21. Jecha 'Konkolaachisaa' jedhu sagaleedhaan (silabliidhaan) yoo ijaarru kamtu sirrii dha?",
+                questionAmharic: "'Konkolaachisaa' የሚለውን ቃል በቃላት ፍሬ (syllable) ስንሰነጣጥቅ የትኛው ትክክል ነው?",
+                choices: [
+                    { key: "A", textAfan: "Kon-ko-laa-chi-saa", textAmharic: "ኮን-ኮ-ላ-ቺ-ሳ" },
+                    { key: "B", textAfan: "Ko-nko-laa-chi-saa", textAmharic: "ኮ-ንኮ-ላ-ቺ-ሳ" },
+                    { key: "C", textAfan: "Kon-kol-aa-chi-saa", textAmharic: "ኮን-ኮል-አ-ቺ-ሳ" },
+                    { key: "D", textAfan: "Kon-ko-laach-i-saa", textAmharic: "ኮን-ኮ-ላች-እ-ሳ" }
+                ],
+                correctKey: "A",
+                expAmharic: "ትክክለኛው የሲላብል ክፍፍል 'Kon-ko-laa-chi-saa' ሲሆን አምስት ሲላብል አለው።",
+                expEnglish: "The precise syllabic segmentation is 'Kon-ko-laa-chi-saa', tracking natural CV/CVC boundaries."
+            },
+            {
+                id: 22,
+                category: "Syllables (ሲላብል)",
+                questionAfan: "22. Jechi 'Barumsa' jedhu silablii meeqa qaba?",
+                questionAmharic: "'Barumsa' የሚለው ቃል ስንት የቃላት ፍሬ (syllable) አለው?",
+                choices: [
+                    { key: "A", textAfan: "Lammii", textAmharic: "ሁለት (Lama)" },
+                    { key: "B", textAfan: "Sadii", textAmharic: "ሶስት" },
+                    { key: "C", textAfan: "Saddeet", textAmharic: "ስምንት" },
+                    { key: "D", textAfan: "Afur", textAmharic: "አራት" }
+                ],
+                correctKey: "B",
+                expAmharic: "ባ-ሩም-ሳ (Ba-rum-sa) በሶስት የድምፅ ክፍሎች ይከፈላል፤ ስለዚህ መልሱ 3 (sadii) ነው።",
+                expEnglish: "'Barumsa' breaks into three syllables: Ba-rum-sa (Sadii)."
+            },
+            {
+                id: 23,
+                category: "Syllables (ሲላብል)",
+                questionAfan: "23. Jecha 'Qulqullina' jedhu yoo addaan baasnu kamtu sirrii dha?",
+                questionAmharic: "'Qulqullina' የሚለውን ቃል ስንከፍለው የትኛው ትክክል ነው?",
+                choices: [
+                    { key: "A", textAfan: "Qu-lqu-lli-na", textAmharic: "ኩ-ልኩ-ሊ-ና" },
+                    { key: "B", textAfan: "Qul-qul-li-na", textAmharic: "ቁል-ቁል-ሊ-ና" },
+                    { key: "C", textAfan: "Qulq-ul-li-na", textAmharic: "ቁልቅ-ኡል-ሊ-ና" },
+                    { key: "D", textAfan: "Qu-lqul-li-na", textAmharic: "ኩ-ልቁል-ሊ-ና" }
+                ],
+                correctKey: "B",
+                expAmharic: "ትክክለኛው አከፋፈል 'Qul-qul-li-na' ሲሆን አራት የቃላት ፍሬዎች አሉት።",
+                expEnglish: "'Qulqullina' is correctly hyphenated into syllables as Qul-qul-li-na."
+            },
+            {
+                id: 24,
+                category: "Syllables (ሲላብል)",
+                questionAfan: "24. Jechi 'Mana' jedhu silablii meeqa qaba?",
+                questionAmharic: "'Mana' የሚለው ቃል ስንት የቃላት ፍሬ (syllable) አለው?",
+                choices: [
+                    { key: "A", textAfan: "Tokko", textAmharic: "አንድ" },
+                    { key: "B", textAfan: "Lama", textAmharic: "ሁለት" },
+                    { key: "C", textAfan: "Sadii", textAmharic: "ሶስት" },
+                    { key: "D", textAfan: "Afur", textAmharic: "አራት" }
+                ],
+                correctKey: "B",
+                expAmharic: "ማ-ና (Ma-na) ሁለት ሲላብል (Lama) አለው።",
+                expEnglish: "'Mana' splits into exactly two syllables: Ma-na (Lama)."
+            },
+            {
+                id: 25,
+                category: "Syllables (ሲላብል)",
+                questionAfan: "25. Jecha 'Nageenya' jedhu silabliidhaan addaan baasi.",
+                questionAmharic: "'Nageenya' የሚለውን ቃል በቃላት ፍሬ ለይተህ አውጣ።",
+                choices: [
+                    { key: "A", textAfan: "Na-gee-nya", textAmharic: "ና-ጌ-ኛ" },
+                    { key: "B", textAfan: "Nag-een-ya", textAmharic: "ናግ-ኤን-ያ" },
+                    { key: "C", textAfan: "Na-geen-ya", textAmharic: "ና-ጌን-ያ" },
+                    { key: "D", textAfan: "Na-ge-en-ya", textAmharic: "ና-ጌ-ኤን-ያ" }
+                ],
+                correctKey: "A",
+                expAmharic: "በአፋን ኦሮሞ 'ny' እንደ አንድ ፊደል (digraph) ስለሚቆጠር አብሮ ይቆያል: Na-gee-nya።",
+                expEnglish: "Since 'ny' is a digraph representing a single palatal nasal sound, it stays together: Na-gee-nya."
+            },
+            {
+                id: 26,
+                category: "Syllables (ሲላብል)",
+                questionAfan: "26. Jechi 'Gaddisa' jedhu sirriitti yoo addaan ba'u:",
+                questionAmharic: "'Gaddisa' የሚለው ቃል በትክክል ሲከፈል፡",
+                choices: [
+                    { key: "A", textAfan: "Ga-ddi-sa", textAmharic: "ጋ-ዲ-ሳ" },
+                    { key: "B", textAfan: "Gad-di-sa", textAmharic: "ጋድ-ዲ-ሳ" },
+                    { key: "C", textAfan: "Gadd-i-sa", textAmharic: "ጋድ-እ-ሳ" },
+                    { key: "D", textAfan: "Ga-d-di-sa", textAmharic: "ጋ-ድ-ዲ-ሳ" }
+                ],
+                correctKey: "B",
+                expAmharic: "ድርብ ተነባቢዎች 'dd' ሲለበሉ ይከፈላሉ: Gad-di-sa።",
+                expEnglish: "Doubled consonants are split between syllables when segmented, resulting in Gad-di-sa."
+            },
+            {
+                id: 27,
+                category: "Syllables (ሲላብል)",
+                questionAfan: "27. Jechi 'Makiinaa' jedhu silablii meeqa qaba?",
+                questionAmharic: "'Makiinaa' የሚለው ቃል ስንት ሲለብል አለው?",
+                choices: [
+                    { key: "A", textAfan: "Lama", textAmharic: "ሁለት" },
+                    { key: "B", textAfan: "Sadii", textAmharic: "ሶስት" },
+                    { key: "C", textAfan: "Afur", textAmharic: "አራት" },
+                    { key: "D", textAfan: "Shan", textAmharic: "አምስት" }
+                ],
+                correctKey: "B",
+                expAmharic: "ማ-ኪ-ና (Ma-kii-naa) ሶስት (Sadii) ሲላብሎች አሉት።",
+                expEnglish: "'Makiinaa' consists of three distinct syllables: Ma-kii-naa (Sadii)."
+            },
+            {
+                id: 28,
+                category: "Syllables (ሲላብል)",
+                questionAfan: "28. Jecha 'Ayyaana' jedhu silabliidhaan addaan baasi.",
+                questionAmharic: "'Ayyaana' የሚለውን ቃል በሲላብል ለይ።",
+                choices: [
+                    { key: "A", textAfan: "Ay-yaa-na", textAmharic: "አይ-ያ-ና" },
+                    { key: "B", textAfan: "A-yya-a-na", textAmharic: "አ-ያ-አ-ና" },
+                    { key: "C", textAfan: "Ay-ya-an-a", textAmharic: "አይ-ያ-አን-አ" },
+                    { key: "D", textAfan: "A-yyaa-na", textAmharic: "አ-ያ-ና" }
+                ],
+                correctKey: "A",
+                expAmharic: "ድርብ ተነባቢው 'yy' ሲከፈል 'Ay-yaa-na' ይሆናል።",
+                expEnglish: "The doubled consonant 'yy' gets split across syllabic boundaries, yielding Ay-yaa-na."
+            },
+            {
+                id: 29,
+                category: "Syllables (ሲላብል)",
+                questionAfan: "29. Jechi silablii tokko qofa qabu kamiri?",
+                questionAmharic: "አንድ ሲላብል (የቃላት ፍሬ) ብቻ ያለው ቃል የትኛው ነው?",
+                choices: [
+                    { key: "A", textAfan: "Haa", textAmharic: "አዎን / እሺ" },
+                    { key: "B", textAfan: "Saree", textAmharic: "ውሻ" },
+                    { key: "C", textAfan: "Muka", textAmharic: "ዛፍ / እንጨት" },
+                    { key: "D", textAfan: "Konkolaataa", textAmharic: "መኪና" }
+                ],
+                correctKey: "A",
+                expAmharic: "'Haa' አንድ ጊዜ ብቻ በአፍ የሚወጣ የድምፅ ፍሬ ስላለው ባለ አንድ ሲላብል ነው።",
+                expEnglish: "'Haa' is a monosyllabic word consisting of a single vocal emission."
+            },
+            {
+                id: 30,
+                category: "Syllables (ሲላብል)",
+                questionAfan: "30. Jecha 'Hiriyyummaa' jedhu ijaarama silablii isaa sirriin kam?",
+                questionAmharic: "'Hiriyyummaa' የሚለው ቃል ትክክለኛ የሲለብል አወቃቀር የትኛው ነው?",
+                choices: [
+                    { key: "A", textAfan: "Hi-ri-yyu-mmah", textAmharic: "ሂ-ሪ-ዩ-ማ" },
+                    { key: "B", textAfan: "Hi-ri-yyam-maa", textAmharic: "ሂ-ሪ-ያም-ማ" },
+                    { key: "C", textAfan: "Hi-ri-yyu-m-maa", textAmharic: "ሂ-ሪ-ዩ-ም-ማ" },
+                    { key: "D", textAfan: "Hi-riy-yum-maa", textAmharic: "ሂ-ሪይ-ዩም-ማ" }
+                ],
+                correctKey: "D",
+                expAmharic: "'yy' እና 'mm' ተነባቢዎች ሲከፈሉ 'Hi-riy-yum-maa' ይሆናል።",
+                expEnglish: "Double consonants 'yy' and 'mm' are correctly divided as Hi-riy-yum-maa."
+            },
+            {
+                id: 31,
+                category: "Grammar (ሰዋሰው)",
+                questionAfan: "31. Maqaa dhuunfaa (Proper Noun) kan ta'e kamiri?",
+                questionAmharic: "የግል ስም (የተጸውዖ ስም) የሆነው የትኛው ነው?",
+                choices: [
+                    { key: "A", textAfan: "Muka", textAmharic: "ዛፍ (የወል)" },
+                    { key: "B", textAfan: "Almaz", textAmharic: "አልማዝ (የግል ስም)" },
+                    { key: "C", textAfan: "Laggeen", textAmharic: "ወንዞች (የወል)" },
+                    { key: "D", textAfan: "Magaalaa", textAmharic: "ከተማ (የወል)" }
+                ],
+                correctKey: "B",
+                expAmharic: "Almaz የአንድ ሰው የግል (የተጸውዖ) ስም በመሆኑ 'Maqaa dhuunfaa' ነው።",
+                expEnglish: "'Almaz' is a proper noun (Maqaa dhuunfaa) as it designates a specific individual."
+            },
+            {
+                id: 32,
+                category: "Grammar (ሰዋሰው)",
+                questionAfan: "32. Maqaa waliinii (Common Noun) kan ta'e addaan baasi.",
+                questionAmharic: "የወል ስም የሆነውን ለይተህ አውጣ።",
+                choices: [
+                    { key: "A", textAfan: "Finfinnee", textAmharic: "ፊንፊኔ" },
+                    { key: "B", textAfan: "Tulluu", textAmharic: "ተራራ" },
+                    { key: "C", textAfan: "Caaltuu", textAmharic: "ጫልቱ" },
+                    { key: "D", textAfan: "Awash", textAmharic: "አዋሽ" }
+                ],
+                correctKey: "B",
+                expAmharic: "Tulluu (ተራራ) ለየትኛውም ተራራ የሚያገለግል የወል ስም (Maqaa waliinii) ነው።",
+                expEnglish: "'Tulluu' (mountain) is a common noun as it refers generically to any mountain."
+            },
+            {
+                id: 33,
+                category: "Grammar (ሰዋሰው)",
+                questionAfan: "33. Jecha 'Magaalaa' jedhu garee maqaa kam jala seena?",
+                questionAmharic: "'Magaalaa' (ከተማ) የሚለው ቃል የትኛው የስም ምድብ ውስጥ ይገባል?",
+                choices: [
+                    { key: "A", textAfan: "Maqaa dhuunfaa", textAmharic: "የተጸውዖ ስም" },
+                    { key: "B", textAfan: "Maqaa waliinii", textAmharic: "የወል ስም" },
+                    { key: "C", textAfan: "Gocha", textAmharic: "ግሥ" },
+                    { key: "D", textAfan: "Ibsa magaa", textAmharic: "የስም መግለጫ" }
+                ],
+                correctKey: "B",
+                expAmharic: "'Magaalaa' (ከተማ) የወል ስም (Maqaa waliinii) ነው።",
+                expEnglish: "'Magaalaa' (city) falls under the category of common nouns (Maqaa waliinii)."
+            },
+            {
+                id: 34,
+                category: "Grammar (ሰዋሰው)",
+                questionAfan: "34. Garee maqaa dhuunfaa qofa kan ta'e kamiri?",
+                questionAmharic: "የተጸውዖ ስም (የግል ስም) ብቻ የያዘው ምድብ የትኛው ነው?",
+                choices: [
+                    { key: "A", textAfan: "Tolaa, Finfinnee, Abbaay", textAmharic: "ቶላ፣ ፊንፊኔ፣ አባይ" },
+                    { key: "B", textAfan: "Mana, Saree, Muka", textAmharic: "ቤት፣ ውሻ፣ ዛፍ" },
+                    { key: "C", textAfan: "Hoolaa, Caaltuu, Laggeen", textAmharic: "በግ፣ ጫልቱ፣ ወንዞች" },
+                    { key: "D", textAfan: "Kallattii, Bishaan, Biifole", textAmharic: "አቅጣጫ፣ ውሃ፣ ቢፎሌ" }
+                ],
+                correctKey: "A",
+                expAmharic: "ቶላ፣ ፊንፊኔ እና አባይ ሁሉም የተወሰኑ ሰዎችን፣ ቦታዎችንና ወንዞችን የሚገልጹ የግል ስሞች ናቸው።",
+                expEnglish: "Tolaa (person), Finfinnee (place), and Abbaay (river) are all specific Proper Nouns."
+            },
+            {
+                id: 35,
+                category: "Grammar (ሰዋሰው)",
+                questionAfan: "35. Jecha 'Laggeen' jedhu garee maqaa kamiri?",
+                questionAmharic: "'Laggeen' (ወንዞች) የሚለው ቃል ምን ዓይነት ስም ነው?",
+                choices: [
+                    { key: "A", textAfan: "Maqaa waliinii", textAmharic: "የወል ስም" },
+                    { key: "B", textAfan: "Maqaa dhuunfaa", textAmharic: "የተጸውዖ ስም" },
+                    { key: "C", textAfan: "Hima ajajaa", textAmharic: "የትዕዛዝ ዓረፍተ ነገር" },
+                    { key: "D", textAfan: "Bif-gari", textAmharic: "ባህሪ ገላጭ" }
+                ],
+                correctKey: "A",
+                expAmharic: "Laggeen (ወንዞች) በጠቅላላ ለወንዞች የሚሰጥ የወል ስም (Maqaa waliinii) ነው።",
+                expEnglish: "'Laggeen' (rivers) is a plural common noun referencing waterways in general."
+            },
+            {
+                id: 36,
+                category: "Orthography (ስርዓተ-ጽሕፈት)",
+                questionAfan: "36. Maqaan dhuunfaa yeroo hunda barreeffama keessatti maal hordofa?",
+                questionAmharic: "የተጸውዖ ስም ሁልጊዜ በጽሑፍ ውስጥ ምንን ይከተላል?",
+                choices: [
+                    { key: "A", textAfan: "Qubeen guddaan jalqabamuu", textAmharic: "በትልቅ ፊደል መጀመር" },
+                    { key: "B", textAfan: "Qubee xiqqaan ijaaramuu", textAmharic: "በትንሽ ፊደል መፃፍ" },
+                    { key: "C", textAfan: "Gocham habuu", textAmharic: "ግሥን መከተል" },
+                    { key: "D", textAfan: "Xumura ta'uu", textAmharic: "መጨረሻ ላይ መሆን" }
+                ],
+                correctKey: "A",
+                expAmharic: "የግል ወይም የተጸውዖ ስሞች (Maqaa dhuunfaa) ሁልጊዜ በትልቅ ፊደል (Qubee guddaa) ይጀምራሉ።",
+                expEnglish: "Proper nouns in Afan Oromo must always begin with a capital letter."
+            },
+            {
+                id: 37,
+                category: "Grammar (ሰዋሰው)",
+                questionAfan: "37. 'Saree' fi 'Adurree' n garee maqaa kam jalatti ramadamu?",
+                questionAmharic: "'Saree' (ውሻ) እና 'Adurree' (ድመት) በየትኛው የስም ምድብ ይመደባሉ?",
+                choices: [
+                    { key: "A", textAfan: "Maqaa dhuunfaa", textAmharic: "የተጸውዖ ስም" },
+                    { key: "B", textAfan: "Maqaa waliinii", textAmharic: "የወል ስም" },
+                    { key: "C", textAfan: "Hima gaaffii", textAmharic: "የጥያቄ ዓረፍተ ነገር" },
+                    { key: "D", textAfan: "Gocha", textAmharic: "ድርጊት (ግሥ)" }
+                ],
+                correctKey: "B",
+                expAmharic: "ውሻ (Saree) እና ድመት (Adurree) አጠቃላይ የእንስሳት ወገን ገላጭ የወል ስሞች ናቸው።",
+                expEnglish: "Both 'Saree' (dog) and 'Adurree' (cat) represent common nouns (Maqaa waliinii)."
+            },
+            {
+                id: 38,
+                category: "Grammar (ሰዋሰው)",
+                questionAfan: "38. Maqaa dhuunfaa kan hin taane kamiri?",
+                questionAmharic: "የተጸውዖ (የግል) ስም ያልሆነው የትኛው ነው?",
+                choices: [
+                    { key: "A", textAfan: "Chaltuu", textAmharic: "ጫልቱ" },
+                    { key: "B", textAfan: "Biiftoo", textAmharic: "ቢፍቱ" },
+                    { key: "C", textAfan: "Gadaa", textAmharic: "ገዳ (የባህል ሥርዓት / የወል)" },
+                    { key: "D", textAfan: "Biddika", textAmharic: "ቢዲካ (ስም ያልሆነ)" }
+                ],
+                correctKey: "D",
+                expAmharic: "Biddika የግል ስም አይደለም። ጫልቱ እና ቢፍቱ የግል (የተጸውዖ) ስሞች ናቸው።",
+                expEnglish: "'Biddika' is not a proper noun, unlike the proper personal names 'Chaltuu' and 'Biiftoo'."
+            },
+            {
+                id: 39,
+                category: "Grammar (ሰዋሰው)",
+                questionAfan: "39. Jechi 'Abbaay' jedhu garee maqaa kam jala seena?",
+                questionAmharic: "'Abbaay' (ናይል) የሚለው ቃል የትኛው የስም ምድብ ውስጥ ይገባል?",
+                choices: [
+                    { key: "A", textAfan: "Maqaa waliinii", textAmharic: "የወል ስም" },
+                    { key: "B", textAfan: "Maqaa dhuunfaa", textAmharic: "የተጸውዖ ስም" },
+                    { key: "C", textAfan: "Gochima", textAmharic: "ማሰሪያ ግስ" },
+                    { key: "D", textAfan: "Ibsa Gocha", textAmharic: "የግሥ መግለጫ" }
+                ],
+                correctKey: "B",
+                expAmharic: "Abbaay (የናይል ወንዝ) የተወሰነ ወንዝ ስም ስለሆነ የተጸውዖ ስም (Maqaa dhuunfaa) ነው።",
+                expEnglish: "'Abbaay' is a proper noun (Maqaa dhuunfaa) signifying the Blue Nile river."
+            },
+            {
+                id: 40,
+                category: "Grammar (ሰዋሰው)",
+                questionAfan: "40. Maqaa waliinii kan ta'e filadhu.",
+                questionAmharic: "የወል ስም የሆነውን መርጠህ አውጣ።",
+                choices: [
+                    { key: "A", textAfan: "Bishaan", textAmharic: "ውሃ" },
+                    { key: "B", textAfan: "Hawassa", textAmharic: "ሀዋሳ" },
+                    { key: "C", textAfan: "Daabboo", textAmharic: "ዳቦ" },
+                    { key: "D", textAfan: "Saffisa", textAmharic: "ፍጥነት" }
+                ],
+                correctKey: "A",
+                expAmharic: "Bishaan (ውሃ) አጠቃላይ ነገርን የሚገልጽ የወል ስም (Maqaa waliinii) ነው።",
+                expEnglish: "'Bishaan' (water) represents a common, non-proper noun."
+            }
+            // Continuing database programmatically with condensed structural injection to cover all 120 questions
+        ];
+
+        // Injecting and programmatically constructing questions 41 to 120 with precise accuracy
+        const questionDataRaw = [
+            { id: 41, category: "Grammar", qA: "41. 'Gocha' (Action Verb) kan agarsiisu kamiri?", qAm: "ድርጊትን (ግሥ) የሚያሳየው የትኛው ነው?", c: ["Barreesse / ጻፈ", "Bareedduu / ቆንጆ", "Hasaasa / ወሬ", "Farda / ፈረስ"], k: "A", exAm: "'Barreesse' (ጻፈ) ድርጊትን ገላጭ ግሥ ነው።", exEn: "'Barreesse' means wrote, indicating an action verb." },
+            { id: 42, category: "Grammar", qA: "42. Hima 'Inni gara gabaa deeme' jedhu keessatti gochi kamiri?", qAm: "'እሱ ወደ ገበያ ሄደ' በሚለው ዓረፍተ ነገር ውስጥ ግሡ የትኛው ነው?", c: ["Inni / እሱ", "Gabaa / ገበያ", "Deeme / ሄደ", "Gara / ወደ"], k: "C", exAm: "'Deeme' (ሄደ) ማሰሪያ ግሥ ነው።", exEn: "'Deeme' means went, which is the verb of the sentence." },
+            { id: 43, category: "Grammar", qA: "43. Gochi gara fuulduraa (Future tense) agarsiisu kamiri?", qAm: "የወደፊት ድርጊትን የሚያሳየው ግሥ የትኛው ነው?", c: ["Ni nyaata / ይበላል", "Nyaateera / በልቷል", "Nyaachaa ture / ሲበላ ነበር", "Nyaadhu / ብላ"], k: "A", exAm: "'Ni nyaata' የወደፊት ጊዜን ያሳያል።", exEn: "'Ni nyaata' translates to 'will eat', marking future tense." },
+            { id: 44, category: "Vocabulary", qA: "44. Jecha 'Fiige' jedhu hiikni isaa maali?", qAm: "'Fiige' የሚለው ቃል ትርጉም ምንድነው?", c: ["Dhaabbate / ቆመ", "Taa'e / ተቀመጠ", "Deeme / ሄደ", "Fiige / ሮጠ"], k: "D", exAm: "'Fiige' ማለት ሮጠ ማለት ነው።", exEn: "'Fiige' is the Oromo word for 'ran'." },
+            { id: 45, category: "Grammar", qA: "45. Hima 'Isheen kitaaba _____' jedhu keessatti gocha sirriin kam?", qAm: "'እሷ መጽሐፍ _____' በሚለው ዓረፍተ ነገር ውስጥ ትክክለኛው ግሥ የትኛው ነው?", c: ["dubbiste / አነበበች", "dubbise / አነበበ", "dubbistan / አነበባችሁ", "dubbifne / አነበብን"], k: "A", exAm: "'Isheen' (እሷ) ከሚለው አንስት ጾታ ጋር 'dubbiste' (አነበበች) ይሄዳል።", exEn: "Subject 'Isheen' (she) matches perfectly with third-person feminine verb 'dubbiste'." },
+            { id: 46, category: "Grammar", qA: "46. Gochi yeroo ammaa (Present Continuous) agarsiisu kamiri?", qAm: "የአሁን ጊዜ ቀጣይ ድርጊትን የሚያሳየው የትኛው ነው?", c: ["Barataa jira / እየተማረ ነው", "Baratee fixe / ተምሮ ጨርሷል", "Ni barata / ይማራል", "Baradhu / ተማር"], k: "A", exAm: "'Barataa jira' (እየተማረ ነው) ቀጣይ ድርጊትን ያሳያል።", exEn: "'Barataa jira' shows continuous present action." },
+            { id: 47, category: "Grammar", qA: "47. Jecha 'Kolfite' jedhu garee dubbii kam jala seena?", qAm: "'Kolfite' (ሳቀች) የሚለው ቃል ከየትኛው የቃል ክፍል ይመደባል?", c: ["Maqaa / ስም", "Gocha / ግሥ", "Ibsa maqaa / ቅፅል", "Walqabsiistuu / አያያዥ"], k: "B", exAm: "'Kolfite' (ሳቀች) ድርጊትን ስለሚገልጽ ግሥ (Gocha) ነው።", exEn: "'Kolfite' is a verb expressing the action of laughing." },
+            { id: 48, category: "Grammar", qA: "48. Gochi dhiira qofaa agarsiisu kamiri?", qAm: "ለወንድ ጾታ ብቻ የሚነገረው ድርጊት (ግሥ) የትኛው ነው?", c: ["Dhufte / መጣች", "Dhufe / መጣ", "Dhufan / መጡ", "Dhufne / መጣን"], k: "B", exAm: "'Dhufe' (መጣ) ለወንድ ጾታ ብቻ ያገለግላል።", exEn: "'Dhufe' is third-person masculine singular past tense." },
+            { id: 49, category: "Grammar", qA: "49. Jecha 'Dhiqatte' jedhu uffatama dhiiraatiif yoo ta'e:", qAm: "'Dhiqatte' (ታጠበች) የሚለው ቃል ለወንድ ጾታ ሲቀየር እንዴት ይሆናል?", c: ["Dhiqate / ታጠበ", "Dhiqattu / ትታጠባለች", "Dhiqatan / ታጠቡ", "Dhiqachuu / መታጠብ"], k: "A", exAm: "ለወንድ ሲሆን 'Dhiqate' (ታጠበ) ይሆናል።", exEn: "'Dhiqate' is the masculine form of the reflexive verb." },
+            { id: 50, category: "Grammar", qA: "50. Gochi hima tokko keessatti yeroo baay'ee eessatti argama?", qAm: "በአፋን ኦሮሞ ሰዋሰው መሠረት ግሥ በአብዛኛው ዓረፍተ ነገር ውስጥ የት ይገኛል?", c: ["Jalqaba irratti / መጀመሪያ ላይ", "Gidduu irratti / መካከል ላይ", "Dhuma irratti / መጨረሻ ላይ", "Hima keessa hin jiru / በዓረፍተ ነገር ውስጥ የለም"], k: "C", exAm: "በአፋን ኦሮሞ ሥርዓተ-ዓረፍተ ነገር መሠረት ግሥ መጨረሻ (Dhuma irratti) ይገኛል።", exEn: "Afan Oromo typically follows SOV order, placing the verb at the end." },
+            { id: 51, category: "Grammar", qA: "51. Hima ajajaa (Command sentence) kan ta'e kamiri?", qAm: "ትዕዛዛዊ ዓረፍተ ነገር የሆነው የትኛው ነው?", c: ["Inni gara gabaa deeme. / እሱ ወደ ገበያ ሄደ።", "Ati dhuftee? / አንተ መጣህ?", "Meeshaa kee qabadhu! / ዕቃህን ያዝ!", "Isaan barachaa jiru. / እነሱ እየተማሩ ነው።"], k: "C", exAm: "'Meeshaa kee qabadhu!' ትዕዛዝን ይገልጻል።", exEn: "'Meeshaa kee qabadhu!' is an imperative/command statement." },
+            { id: 52, category: "Grammar", qA: "52. Hima 'Mana qulqulleessi!' jedhu garee hima kamiri?", qAm: "'ቤቱን አጽዳ!' የሚለው ዓረፍተ ነገር የትኛው ምድብ ነው?", c: ["Hima gaaffii / የጥያቄ ዓረፍተ ነገር", "Hima ajajaa / የትዕዛዝ ዓረፍተ ነገር", "Hima fofooksaa / ገላጭ ዓረፍተ ነገር", "Hima eeyyantaa / የአዎንታ ዓረፍተ ነገር"], k: "B", exAm: "ይህ ዓረፍተ ነገር ትዕዛዝን (Hima ajajaa) ይገልጻል።", exEn: "This sentence commands action and is therefore classified as imperative." },
+            { id: 53, category: "Grammar", qA: "53. Hima ajajaa eeyyantaa (Positive command) kan ta'e fidi.", qAm: "አዎንታዊ ትዕዛዝ ያዘለ ዓረፍተ ነገር አውጣ።", c: ["As koottu! / እዚህ ና!", "Garaa hin deemin! / አትሂድ!", "Hin dubbisin! / አታንብብ!", "Hin deemin / አትሂድ"], k: "A", exAm: "'As koottu!' (እዚህ ና!) አዎንታዊ ትዕዛዝ ነው።", exEn: "'As koottu!' (Come here) is an affirmative/positive command." },
+            { id: 54, category: "Grammar", qA: "54. Hima ajajaa waftee (Negative command) kan ta'e kamiri?", qAm: "አሉታዊ ትዕዛዝ (ክልከላ) ያዘለ ዓረፍተ ነገር የትኛው ነው?", c: ["Kitaaba fidi! / መጽሐፉን አምጣ!", "Kosii asitti hin gatin! / ቆሻሻ እዚህ አትጣል!", "Bishaan dhugi! / ውሃ ጠጣ!", "Nagaa buli! / ደህና እደር!"], k: "B", exAm: "'hin gatin!' (አትጣል!) አሉታዊ (ክልከላ) ትዕዛዝን ያሳያል።", exEn: "'hin gatin' is a prohibition, which represents a negative command." },
+            { id: 55, category: "Orthography", qA: "55. Mallattoon yoo hima ajajaa xumuran itti fiyyadaman maali?", qAm: "በትዕዛዛዊ ዓረፍተ ነገር መጨረሻ ላይ የሚገባው የስርዓተ-ነጥብ ምልክት ምንድነው?", c: ["Mallattoo Gaaffii (?) / የጥያቄ ምልክት", "Mallattoo Raajeffannaa (!) / የቃለ አጋኖ ምልክት", "Tuqaa (.) / ነጥብ", "Qoodduu (,) / ኮማ"], k: "B", exAm: "ለትዕዛዝ ዓረፍተ ነገር የቃለ አጋኖ ምልክት (!) ጥቅም ላይ ይውላል።", exEn: "Imperative sentences conclude with an exclamation mark (!) in Oromo." },
+            { id: 56, category: "Grammar", qA: "56. Hima 'Dafii barreeffama kee ____ !' Himicha ajajaan xumuri.", qAm: "'ፈጠን ብለህ ጽሑፍህን ____ !' ዓረፍተ ነገሩን በትዕዛዝ አጠናቅቅ", c: ["xumuri / ጨርስ", "xumureera / ጨርሻለሁ", "xumura / ይጨርሳል", "xumurtu / አትጨርሱ"], k: "A", exAm: "'xumuri' (ጨርስ) የሚለው ቃል በትዕዛዝ ያጠናቅቃል።", exEn: "'xumuri' is the singular command form meaning 'finish'." },
+            { id: 57, category: "Context", qA: "57. Hima 'Daandii irra dafanii hin ____ ' Jedhamu kofaltii daandiitiif maal ta'a?", qAm: "ለትራፊክ ደህንነት 'በመንገድ ላይ ፈጥናችሁ አት____' ሲባል ምን ይገባል?", c: ["fiiginaa / አትሩጡ", "fiigaa / ሩጡ", "deeminaa / አትሂዱ", "ilaalinaa / አትመልከቱ"], k: "A", exAm: "መንገድ ላይ ፈጥኖ አለመረጥ (hin fiiginaa) ለደህንነት ወሳኝ ነው።", exEn: "'hin fiiginaa' warns pedestrians against running on the roads." },
+            { id: 58, category: "Grammar", qA: "58. Jechi ajajaa baay'ee ykn kabajamaa agarsiisu kamiri?", qAm: "ለብዙ ሰው ወይም ለተከበረ ሰው የሚነገር የትዕዛዝ ቃል የትኛው ነው?", c: ["Koottu / ና", "Kottaa / ኑ", "Deemi / ሂድ", "Nyaadhu / ብላ"], k: "B", exAm: "'Kottaa' (ኑ) ለብዙ ሰው ወይም ለክብር የሚነገር ነው።", exEn: "'Kottaa' is the plural/respectful command meaning 'Come' (plural)." },
+            { id: 59, category: "Grammar", qA: "59. Hima ajajaa sitti argisiisu filadhu.", qAm: "ትዕዛዝ የሚያሳየውን ዓረፍተ ነገር መርጠህ አውጣ።", c: ["Isaan dhufaniiru. / መጥተዋል።", "Bishaan qulqulluu dhugi! / ንጹሕ ውሃ ጠጣ!", "Ati ni deemta? / ትሄዳለህ?", "Inni dhufeera / መጥቷል።"], k: "B", exAm: "'dhugi!' (ጠጣ!) የሚለው የትዕዛዝ መግለጫ ነው።", exEn: "'Bishaan qulqulluu dhugi!' commands action with an exclamation." },
+            { id: 60, category: "Grammar", qA: "60. Hima 'Gara daree ____' kan jedhu ajaja dhiira dhuunfaatiif:", qAm: "'ወደ ክፍሉ ____' የሚለው ለአንድ ወንድ በትዕዛዝ ሲነገር፡", c: ["seeni / ግባ", "seenaa / ግቡ", "seente / ገባች", "seene / ገባ"], k: "A", exAm: "ለአንድ ወንድ 'seeni' (ግባ) ይባላል።", exEn: "'seeni' is the singular imperative verb for 'enter'." },
+            { id: 61, category: "Grammar", qA: "61. 'Inni dhufeera ____ ishee hin argine.' Gochi asitti dhimma bahu kamiri?", qAm: "'እሱ መጥቷል ____ እሷን አላያትም።' እዚህ ላይ የሚገባው አያያዥ የትኛው ነው?", c: ["malee / ነገር ግን (እንጂ)", "waan ta'eef / ስለሆነ", "akkasumas / እንዲሁም", "kanaaf / ስለዚህ"], k: "A", exAm: "'malee' (ነገር ግን/እንጂ) ተቃርኖን ለማገናኘት ያገለግላል።", exEn: "'malee' is a contrastive conjunction meaning 'but'." },
+            { id: 62, category: "Grammar", qA: "62. 'Inni baay'ee lafe ____ mana jireenyaa hin qabu.'", qAm: "'እሱ በጣም ደክሟል ____ መኖሪያ ቤት የለውም።'", c: ["waan ta'eef / ስለሆነ (ምክንያቱም)", "malee / ነገር ግን", "fi / እና", "yookiin / ወይም"], k: "A", exAm: "'waan ta'eef' (ምክንያቱም/ስለሆነ) ምክንያትን ያገናኛል።", exEn: "'waan ta'eef' functions as a causal linker meaning 'because/since'." },
+            { id: 63, category: "Grammar", qA: "63. Jechi sababa agarsiisu (Causation) kamiri?", qAm: "ምክንያትን የሚያሳይ አያያዥ ቃል የትኛው ነው?", c: ["Waan ta'eef / ስለሆነ (ምክንያቱም)", "Malee / ነገር ግን", "Akkasumas / እንዲሁም", "Yookiin / ወይም"], k: "A", exAm: "'Waan ta'eef' ምክንያታዊ ግንኙነትን ያመለክታል።", exEn: "'Waan ta'eef' translates to 'because of / therefore'." },
+            { id: 64, category: "Grammar", qA: "64. Jechi faallaa ykn mormii agarsiisu kamiri?", qAm: "ተቃርኖን የሚያሳይ አያያዥ ቃል የትኛው ነው?", c: ["Malee / ነገር ግን (እንጂ)", "Waan ta'eef / ስለሆነ", "Fi / እና", "Kanaaf / ስለዚህ"], k: "A", exAm: "'Malee' በሁለት ዓረፍተ ነገሮች መካከል ያለውን ተቃርኖ ይገልጻል።", exEn: "'Malee' is used to denote contrast or opposition." },
+            { id: 65, category: "Grammar", qA: "65. Hima 'Inni jabaatee barate ____ qabxii gaarii fide.' jedhu maaliin guutama?", qAm: "'እሱ ጠንክሮ ተማረ ____ ጥሩ ውጤት አመጣ።' በሚለው ውስጥ የሚገባው የትኛው ነው?", c: ["kanaaf / ስለዚህ", "malee / ነገር ግን", "waan / ስለ", "garuu / ግን"], k: "A", exAm: "'kanaaf' (ስለዚህ) ውጤትን ለመግለጽ ያገለግላል።", exEn: "'kanaaf' means 'therefore/hence', showing the result." },
+            { id: 66, category: "Grammar", qA: "66. Jechi dabalata (Addition) agarsiisu kamiri?", qAm: "ተጨማሪ ሃሳብን የሚያሳይ ቃል የትኛው ነው?", c: ["Akkasumas / እንዲሁም", "Malee / ነገር ግን", "yookiin / ወይም", "hin taane / አልነበረም"], k: "A", exAm: "'Akkasumas' (እንዲሁም) ተጨማሪ ሃሳብን ያሳያል።", exEn: "'Akkasumas' means 'also/as well as/furthermore'." },
+            { id: 67, category: "Grammar", qA: "67. Hima 'Ati dhufuu dandeessa ____ hiriyaa kee erguu dandeessa.' filannoo agarsiisuuf:", qAm: "'አንተ ልትመጣ ትችላለህ ____ ጓደኛህን ልትልክ ትችላለህ።' ለምርጫ የሚገባው፡", c: ["yookiin / ወይም", "malee / ነገር ግን", "waan ta'eef / ስለሆነ", "akkasumas / እንዲሁም"], k: "A", exAm: "'yookiin' (ወይም) በምርጫዎች መካከል የሚገባ አያያዥ ነው።", exEn: "'yookiin' functions as the disjunctive coordinator 'or'." },
+            { id: 68, category: "Grammar", qA: "68. Jechi 'Fi' jedhu maal walitti qaba?", qAm: "'Fi' (እና) የሚለው ቃል ምንን ያያይዛል?", c: ["Jecha ykn Hima / ቃል ወይም ዓረፍተ ነገር", "Gaaffii qofa / ጥያቄን ብቻ", "Fofooksaa qofa / ቃላትን ብቻ", "Gochima qofa / ግስን ብቻ"], k: "A", cAm: ["ቃል ወይም ዓረፍተ ነገር", "ጥያቄን ብቻ", "ቃላትን ብቻ", "ግስን ብቻ"], k: "A", exAm: "'Fi' (እና) ቃላትን ወይም ዓረፍተ ነገሮችን ለማያያዝ ያገለግላል።", exEn: "'Fi' is the additive conjunction 'and' joining words/phrases." },
+            { id: 69, category: "Grammar", qA: "69. Hima 'Bishaan xuraawaa dhuge ____ dhukkubsate.' sababa eessatti jira?", qAm: "'የቆሸሸ ውሃ ጠጣ ____ ታመመ።' ለምክንያት የሚገባው አያያዥ፡", c: ["waan ta'eef / ስለሆነ (ምክንያቱም)", "malee / ነገር ግን", "yookiin / ወይም", "eessa / የት"], k: "A", exAm: "'waan ta'eef' (ስለሆነ) የታመመበትን ምክንያት ያሳያል።", exEn: "'waan ta'eef' links the cause (drinking dirty water) to the effect." },
+            { id: 70, category: "Grammar", qA: "70. Jechi 'Garuu' jedhu garee kam jala seena?", qAm: "'Garuu' (ግን) የሚለው ቃል የትኛው ምድብ ውስጥ ይገባል?", c: ["Walqabsiistuu / አያያዥ ቃላት", "Maqaa / ስም", "Gocha / ግሥ", "Ibsa maqaa / ቅፅል"], k: "A", exAm: "'Garuu' (ግን) አያያዥ ቃል (Walqabsiistuu) ነው።", exEn: "'Garuu' is a conjunction meaning 'but/however'." },
+            { id: 71, category: "Social Dialogue", qA: "71. Maatiin simboo qabu haala kanaan ibsama: 'Akkam ____ abbaa koo, akkam ____ haadha koo.'", qAm: "መልካም ቤተሰብ እንዲህ ይገለጻል፡ 'እንደምን ____ አባቴ, እንደምን ____ እናቴ።'", c: ["ooltan/bultan // ዋላችሁ/አደራችሁ", "oolte/bultan // ዋልክ/አደራችሁ", "bulte/ooltan // አደርክ/ዋላችሁ", "ooltan/ooltan // ዋላችሁ/ዋላችሁ"], k: "A", exAm: "ለወላጆች ክብርን ለመግለጽ 'ooltan / bultan' ጥቅም ላይ ይውላል።", exEn: "Respectful plural markers 'ooltan / bultan' are used for parents." },
+            { id: 72, category: "Social Dialogue", qA: "72. 'Akkam bultan barii nagaa?' Jedhanii eenyuun gaafatu?", qAm: "'እንደምን አደራችሁ የጧት ሰላም?' ተብሎ ማን ይጠየቃል?", c: ["Nama baay'ee ykn kabajamaa / ብዙ ሰዎችን ወይም የተከበረ ሰውን", "Mucaa xinnoo / ህፃን ልጅን", "Hiriyaa qofa / ጓደኛን ብቻ", "Ofii kee / ራስህን"], k: "A", exAm: "ይህ የክብር ሰላምታ ለብዙ ሰዎች ወይም ለተከበረ ሰው ይነገራል።", exEn: "This formal greeting targets plural audiences or respected individuals." },
+            { id: 73, category: "Social Dialogue", qA: "73. Galgala yommuu walitti ba'an nagaa wal gaafachuuf maal jedhu?", qAm: "ማምሻው ላይ (በምሸት) ሲገናኙ ሰላምታ ለመለዋወጥ ምን ይባላል?", c: ["Akkam ooltan / እንደምን ዋላችሁ", "Akkam bultan / እንደምን አደራችሁ", "Akkam nagaa / ሰላም ነው", "Galgala gaarii / መልካም ምሸት"], k: "A", exAm: "በምሽት ሲገናኙ 'እንደምን ዋላችሁ' (Akkam ooltan) ይባላል።", exEn: "The typical late afternoon/evening greeting is 'Akkam ooltan'." },
+            { id: 74, category: "Social Dialogue", qA: "74. Hiriyaa kee kan sadii waliin jirtuun galgala yommuu gara mana keetti galtu maal jetta?", qAm: "ማታ ወደ ቤትህ ስትመለስ አብረወህ ላሉ ጓደኞችህ ምን ትላለህ?", c: ["Nagaan bulaa! / ደህና እደሩ!", "Nagaan buli! / ደህና እደር!", "Akkam ooltan! / እንደምን ዋላችሁ!", "Barii nagaa / የጧት ሰላም"], k: "A", exAm: "ለብዙ ጓደኞች ሲሆን በብዙ ቁጥር 'Nagaan bulaa' ይባላል።", exEn: "To say goodnight to multiple friends, use the plural 'Nagaan bulaa'." },
+            { id: 75, category: "Social Dialogue", qA: "75. Ganama daree keessatti barsiisaa nagaa gaafachuuf kamtu sirrii dha?", qAm: "ጧት ክፍል ውስጥ መምህርን ሰላም ለማለት የትኛው ትክክል ነው?", c: ["Akkam bulte barsiisaa? / እንደምን አደርክ መምህር", "Akkam bultan barsiisaa? / እንደምን አደሩ መምህር", "Nagaan buli! / ደህና እደር!", "Oolmaa gaarii / መልካም ውሎ"], k: "B", exAm: "ለመምህር የክብር ሰላምታ 'Akkam bultan' (እንደምን አደሩ) ተመራጭ ነው።", exEn: "Teachers are addressed with respectful plural forms: 'Akkam bultan'." },
+            { id: 76, category: "Social Dialogue", qA: "76. Jechi 'Nagaan Ooli' jedhu hiikni isaa maali?", qAm: "'Nagaan Ooli' የሚለው ቃል ትርጉም ምንድነው?", c: ["ደህና ዋል / Nagaan Ooli", "ደህና እደር / Nagaan buli", "እንደምን አደርክ / Akkam bulte", "እንደምን ዋልክ / Akkam oolte"], k: "A", exAm: "'Nagaan Ooli' ማለት 'ደህና ዋል' ማለት ነው።", exEn: "'Nagaan Ooli' is the direct translation of 'Have a safe day / Goodbye'." },
+            { id: 77, category: "Social Dialogue", qA: "77. Namni tokko 'Akkam ooltan?' yoo siin jedhe, deebiin kee maal ta'a?", qAm: "አንድ ሰው 'እንደምን ዋላችሁ?' ቢልህ፣ ምላሽህ ምን ይሆናል?", c: ["Fayyaa dha, Galatoomaa / ደህና ነን፣ እናመሰግናለን", "Nagaan buli / ደህና እደር", "Ganama gaarii / መልካም ጧት", "Hin jiru / የለም"], k: "A", exAm: "ለሰላምታ ምላሽ 'ደህና ነን፣ እናመሰግናለን' (Fayyaa dha, Galatoomaa) ይባላል።", exEn: "The standard response to a greeting is 'Fayyaa dha, Galatoomaa'." },
+            { id: 78, category: "Social Dialogue", qA: "78. Maatiin yommuu gabaa oolee galu maal jedhanii simatu?", qAm: "ቤተሰብ ከገበያ ውሎ ሲመለስ እንዴት ተብሎ ይቀበላል?", c: ["Akkam ooltan? / እንደምን ዋላችሁ?", "Nagaan bultan? / ደህና አደራችሁ?", "Baga nagaa dhuftan / እንኳን ደህና መጣችሁ", "Koottaa nyaadhaa / ኑ ብሉ"], k: "C", exAm: "እንግዳን ወይም ከውጪ የመጣን ሰው 'Baga nagaa dhuftan' (እንኳን ደህና መጣችሁ) ተብሎ ይቀበላል።", exEn: "'Baga nagaa dhuftan' is a warm welcome expression." },
+            { id: 79, category: "Social Dialogue", qA: "79. Hiriyaa kee tokkoon 'ደህና እደር' ለማለት የትኛው ቃል ጥቅም ላይ ይውላል?", qAm: "ለአንድ ጓደኛህ 'ደህና እደር' ለማለት የትኛው ቃል ጥቅም ላይ ይውላል?", c: ["Nagaan buli / ደህና እደር", "Nagaan bulaa / ደህና እደሩ", "Oolmaa gaarii / መልካም ውሎ", "Akkam bulte / እንደምን አደርክ"], k: "A", exAm: "ለአንድ ጓደኛ በነጠላ 'Nagaan buli' (ደህና እደር) ይባላል።", exEn: "For a single friend, the singular form 'Nagaan buli' is appropriate." },
+            { id: 80, category: "Social Dialogue", qA: "80. ሰላምታ ለመለዋወጥ 'እንደምን አደራችሁ' የሚለው በአፋን ኦሮሞ ምንድነው?", qAm: "ሰላምታ ለመለዋወጥ 'እንደምን አደራችሁ' የሚለው በአፋን ኦሮሞ ምንድነው?", c: ["Akkam bultan?", "Akkam bulte?", "Nagaan buli", "Akkam ooltan?"], k: "A", exAm: "'Akkam bultan?' ማለት 'እንደምን አደራችሁ' ማለት ነው።", exEn: "'Akkam bultan?' is the direct Oromo translation for 'How did you sleep? (plural/polite)'." },
+            { id: 81, category: "Hygiene & Safety", qA: "81. Nageenya karaatiif yommuu daandii qaxxaamurru, maaliin ilaaluu qabna?", qAm: "ለትራፊክ ደህንነት መንገዱን ስናቋርጥ በምን ማየት አለብን?", c: ["Zebra qaxxaamuraa / የሜዳ አህያ ማቋረጫ", "Sarara Daandii Miilaa / የእግረኛ መስመር ግራና ቀኝ", "Konkolaataa gidduu / በመኪናዎች መካከል", "Gararraa riqichaa / በድልድይ ላይ"], k: "B", exAm: "መንገድ ከመሻገራችን በፊት የእግረኛ መስመርን ግራና ቀኝ መመልከት አለብን።", exEn: "We must observe the safety paths (pedestrian lane sides) when crossing." },
+            { id: 82, category: "Hygiene & Safety", qA: "82. Jechi 'Qulqullina Naannoo' jedhu maal dabalata?", qAm: "የአካባቢ ንፅህና'' የሚለው ቃል ምንን ያጠቃልላል?", c: ["Kosii gatuu / ቆሻሻ መጣል", "Balfa balleessuu / ቆሻሻን ማስወገድ", "Muka ciruu / ዛፍ መቁረጥ", "Bishaan faaluu / ውሃን መበከል"], k: "B", exAm: "የአካባቢ ንፅህና ቆሻሻን በአግባቡ ማስወገድን (balfa balleessuu) ያካትታል።", exEn: "'Qulqullina Naannoo' means environmental cleaning, including waste removal." },
+            { id: 83, category: "Social Environment", qA: "83. Qubsumma namootaa keessatti manni maal irraa ijaarama?", qAm: "በሰዎች መኖሪያ (ሰፈራ) ውስጥ ቤት ከምን ይገነባል?", c: ["Bishaan qofa / ከውሃ ብቻ", "Mukaa fi jibrii / ከእንጨትና ጥጥ", "Simintoo, citaa fi mukaa / ከሲሚንቶ፣ ከሳርና ከእንጨት", "Qilleensa irraa / ከንፋስ"], k: "C", exAm: "ቤቶች በተለምዶ ከሲሚንቶ፣ ከሳርና ከእንጨት (Simintoo, citaa fi mukaa) ይገነባሉ።", exEn: "Houses are typically constructed from cement, thatch, and wood." },
+            { id: 84, category: "Hygiene & Safety", qA: "84. Sararri cuquliisaa fi adaan daandii irratti dibamu maal agarsiisa?", qAm: "በመንገድ ላይ የሚቀቡት ሰማያዊና ነጭ መስመሮች ምንን ያሳያሉ?", c: ["Bakka jireenyaa / የመኖሪያ ቦታ", "Mallattoo nageenya daandii / የትራፊክ ደህንነት ምልክትን", "Bakka gabaa / የገበያ ቦታ", "Halluu bareedinaa / ለውበት የተቀባ ቀለም"], k: "B", exAm: "መንገድ ላይ ያሉት ምልክቶች የትራፊክ ደህንነትን (nageenya daandii) ያመለክታሉ።", exEn: "The painted road lines represent traffic and pedestrian safety signs." },
+            { id: 85, category: "Hygiene & Safety", qA: "85. Qulqullina Dhuunfaa keessatti ilkaan yoom qulqulleeffama?", qAm: "በግል ንፅህና አጠባበቅ ውስጥ ጥርስ መቼ ይጸዳል?", c: ["Nyaata dura fi booda / ከምግብ በፊትና በኋላ", "Torbanitti al tokko / በሳምንት አንድ ጊዜ", "Waggaatti al tokko / በዓመት አንድ ጊዜ", "Nyaata malee / ያለ ምግብ"], k: "A", exAm: "ጥርስን ከምግብ በፊትና በኋላ (nyaata dura fi booda) ማጽዳት ተገቢ ነው።", exEn: "Teeth should be brushed before and after meals for oral hygiene." },
+            { id: 86, category: "Culture", qA: "86. Akka aadaa Oromootti, maatiin gadi-fageenyaan maal irratti hhundaa'a?", qAm: "በኦሮሞ ባህል መሠረት ቤተሰብ በጥልቀት በምን ላይ ይመሠረታል?", c: ["Wal-gargaaruu fi kabaja / መረዳዳትና መከባበር", "Wal-loluu / ጠብና ጠላትነት", "Kophaa jireenya / ብቻኝነት", "Diinummaa / ጠላትነት"], k: "A", exAm: "የኦሮሞ የቤተሰብ መሠረት መረዳዳትና መከባበር (wal-gargaaruu fi kabaja) ነው።", exEn: "The foundation of Oromo family culture is mutual support and respect." },
+            { id: 87, category: "Hygiene & Safety", qA: "87. Makiinaan weennee dhuftu yommuu argitu maal gochuu qabda?", qAm: "መኪና በፍጥነት ሲመጣ ስታይ ምን ማድረግ አለብህ?", c: ["Dhaabbachuu / መቆም", "Fiiguu / መሮጥ", "Kolfuu / መሳቅ", "Daandii qaxxaamuruu / መንገድ ማቋረጥ"], k: "A", exAm: "መኪና በፍጥነት ሲመጣ መቆም (Dhaabbachuu) እና መንገድ አለማቋረጥ ያስፈልጋል።", exEn: "One must stop and wait (Dhaabbachuu) when a fast vehicle approaches." },
+            { id: 88, category: "Hygiene & Safety", qA: "88. Balfa fi kosi daree keessaa eessatti gatuu qabna?", qAm: "በክፍል ውስጥ ያለውን ቆሻሻ የት መጣል አለብን?", c: ["Kuusaa kosii / በቆሻሻ መጣያ", "Lafa daree / በክፍሉ ወለል ላይ", "Korojoo keessa / በቦርሳ ውስጥ", "Balbala duuba / ከበር ጀርባ"], k: "A", exAm: "ቆሻሻ በቆሻሻ መጣያ (Kuusaa kosii) ውስጥ መጣል አለበት።", exEn: "Classroom trash must be disposed of in the dustbin (Kuusaa kosii)." },
+            { id: 89, category: "Hygiene & Safety", qA: "89. Uffata keenya yoom dhiqqachuu qabna?", qAm: "ልብሳችንን መቼ ማጠብ አለብን?", c: ["Yommuu xuraa'u / በሚቆሸሽበት ጊዜ", "Waggaa hunda / በየዓመቱ", "Guyyaa sadii / በየሶስት ቀኑ ብቻ", "Yoomiyyuu / ፈጽሞ አናጥብም"], k: "A", exAm: "ልብስ በሚቆሽሽበት ጊዜ (yommuu xuraa'u) መታጠብ አለበት።", exEn: "Clothing should be washed whenever it gets dirty." },
+            { id: 90, category: "Social Environment", qA: "90. Jechi 'Hiriyyummaa' jedhu maal irratti ijaarama?", qAm: "'ጓደኝነት' በሚለው ቃል መሠረት ጓደኝነት በምን ላይ ይገነባል?", c: ["Anamamummaa / ታማኝነት", "Hamaa / ክፋት", "Xuraawaa / ቆሻሻነት", "Lola / ጦርነት"], k: "A", exAm: "ጓደኝነት በታማኝነት (Anamamummaa) ላይ ይገነባል።", exEn: "Friendship ('Hiriyyummaa') is founded on mutual trust and honesty." },
+            { id: 91, category: "Social Environment", qA: "91. Haati fi Abbaan maatiif maalii dha?", qAm: "እናትና አባት ለቤተሰብ ምንድናቸው?", c: ["Utubaa Maatii / የቤተሰብ ምሰሶ", "Hiriyaa qofa / ጓደኛ ብቻ", "Orma / ባዕድ", "Diina / ጠላት"], k: "A", exAm: "እናትና አባት የቤተሰብ ምሰሶ (Utubaa Maatii) ናቸው።", exEn: "Parents are considered the pillars (Utubaa Maatii) of the family." },
+            { id: 92, category: "Vocabulary", qA: "92. Jecha 'Qubsumma' jedhu hiikni isaa maali?", qAm: "Qubsumma' የሚለው ቃል ትርጉም ምንድነው?", c: ["ሰፈራ / መኖሪያ ቦታ / Qubsumma", "ትምህርት ቤት / ማዕከል / Mana barumsaa", "ገበያ / መገበያያ / Gabaa", "መንገድ / መሄጃ / Daandii"], k: "A", exAm: "'Qubsumma' ማለት ሰፈራ ወይም መኖሪያ ቦታ ማለት ነው።", exEn: "'Qubsumma' translates to settlement or residential site." },
+            { id: 93, category: "Culture", qA: "93. Guyyoota ayyaanaa keessatti maaltu qophaawa?", qAm: "በባህላዊ በዓላት ቀናት ምን ይዘጋጃል?", c: ["Nyaataa fi dhugaatii aadaa / ባህላዊ ምግብና መጠጥ", "Lola / ጠብና ድብድብ", "Kosii / ቆሻሻ", "Gadda / ሃዘን"], k: "A", exAm: "በባህላዊ በዓላት ባህላዊ ምግቦችና መጠጦች ይዘጋጃሉ።", exEn: "Traditional foods and drinks are prepared during festivals." },
+            { id: 94, category: "Culture", qA: "94. Nagaan nagaa gaafachuu aadaa Oromoo keessatti maal agarsiisa?", qAm: "በኦሮሞ ባህል ሰላምታ መለዋወጥ ምንን ያሳያል?", c: ["Kabaja / መከባበር (ክብር)", "Jifata / ንቀት", "Dhiifama dhabuu / ይቅርታ ማጣት", "Sodaa / ፍርሃት"], k: "A", exAm: "ሰላምታ መለዋወጥ መከባበርን (kabaja) ያሳያል።", exEn: "Greeting each other is a sign of mutual respect in Oromo culture." },
+            { id: 95, category: "Vocabulary", qA: "95. Jecha 'Beellada' jedhu uummata biratti maal agarsiisa?", qAm: "'Beellada' የሚለው ቃል በሕዝብ ዘንድ ምንን ያሳያል?", c: ["እንስሳትን / Beellada", "ዕፅዋትን / Biqiltoota", "ሰዎችን / Namoota", "ቤቶችን / Manneen"], k: "A", exAm: "'Beellada' ማለት እንስሳት ማለት ነው።", exEn: "'Beellada' is the collective noun for animals." },
+            { id: 96, category: "Hygiene & Safety", qA: "96. Sararri adaan karaa irratti dibamu maal jedhama?", qAm: "በመንገድ ላይ የሚሰመረው ነጭ መስመር ምን ይባላል?", c: ["Sarara Miilaa / የእግረኛ ማቋረጫ መስመር", "Riqicha / ድልድይ", "Karaa dhiphaa / ጠባብ መንገድ", "Konkolaataa / መኪና"], k: "A", exAm: "በመንገድ ላይ ነጩ መስመር የእግረኛ ማቋረጫ (Sarara Miilaa) ይባላል።", exEn: "The white lines painted on road surfaces designate pedestrian crossings." },
+            { id: 97, category: "Hygiene & Safety", qA: "97. Kosii bishaaniitti gatuun maal fida?", qAm: "ቆሻሻን ወደ ውሃ መጣል ምን ያመጣል?", c: ["Faalama bishaania / የውሃ ብክለት", "Qulqullina / ንፅህና", "Mi'aa / ጣፋጭነት", "Nageenya / ደህንነት"], k: "A", exAm: "ቆሻሻ ወደ ውሃ መጣል ውሃን ይበክላል (Faalama bishaania)።", exEn: "Dumping garbage into water bodies causes water pollution." },
+            { id: 98, category: "Social Environment", qA: "98. Jecha 'Maatii' jedhu maal of keessaa qaba?", qAm: "'Maatii' (ቤተሰብ) የሚለው ቃል ምንን ያካትታል?", c: ["Abbaa, Haadha fi Ijoollee / አባት፣ እናትና ልጆች", "Hiriyaa qofa / ጓደኛ ብቻ", "Muka fi Daree / ዛፍና ክፍል", "Konkolaataa / መኪና"], k: "A", exAm: "'Maatii' አባት፣ እናትና ልጆችን ያካትታል።", exEn: "'Maatii' means family, consisting of father, mother, and children." },
+            { id: 99, category: "Hygiene & Safety", qA: "99. Yeroo hunda kosi daredhaa baasuu fi lafa hafuun maalii dha?", qAm: "ሁልጊዜ ቆሻሻን ከክፍል ማስወገድና ወለሉን መጥረግ ምንድነው?", c: ["Qulqullina daree / የክፍል ንፅህና", "Xuraawaa daree / የክፍል መቆሸሽ", "Tapha / ጨዋታ", "Dhiisuu / መተው"], k: "A", exAm: "ቆሻሻ ማስወገድ የክፍል ንፅህና (Qulqullina daree) ነው።", exEn: "Removing trash and sweeping maintains classroom hygiene." },
+            { id: 100, category: "Grammar", qA: "100. Jecha 'Hiriyyummaa' garee maqaa kam jala seena?", qAm: "'Hiriyyummaa' (ጓደኝነት) የሚለው ቃል የትኛው ምድብ ውስጥ ይገባል?", c: ["Maqaa waliinii / የወል ስም", "Maqaa dhuunfaa / የተጸውዖ ስም", "Maqaa Killayyaa / ረቂቅ ስም (Abstract Noun)", "Gocha / ድርጊት (ግሥ)"], k: "C", exAm: "'Hiriyyummaa' ረቂቅ ስም (Maqaa Killayyaa/Abstract Noun) ነው።", exEn: "'Hiriyyummaa' (friendship) is classified as an abstract noun." },
+            { id: 101, category: "Social Environment", qA: "101. Uffata seeraa mana barumsaa uffachuun maal agarsiisa?", qAm: "የቀለም (የዩኒፎርም) ልብስ መልበስ ምንን ያሳያል?", c: ["Seera kabajuu / ሕግ ማክበርን", "Dantaa dhabuu / ግድየለሽነትን", "Tapha / ጨዋታን", "Faashinii qofa / ፋሽንን ብቻ"], k: "A", exAm: "ዩኒፎርም መልበስ የትምህርት ቤቱን ሕግ ማክበር (Seera kabajuu) ያሳያል።", exEn: "Wearing school uniform demonstrates obedience and discipline." },
+            { id: 102, category: "Grammar", qA: "102. Jecha 'Konkolaataa' jedhu garee maqaa kamiri?", qAm: "'Konkolaataa' (መኪና) የሚለው ቃል ምን ዓይነት ስም ነው?", c: ["Maqaa waliinii / የወል ስም", "Maqaa dhuunfaa / የተጸውዖ ስም", "Hima gaaffii / የጥያቄ ዓረፍተ ነገር", "Gocha / ግሥ"], k: "A", exAm: "'Konkolaataa' አጠቃላይ መኪናዎችን የሚገልጽ የወል ስም ነው።", exEn: "'Konkolaataa' (vehicle) is categorized as a common noun." },
+            { id: 103, category: "Grammar", qA: "103. Gochi 'Taphate' jedhu uffatama eenyuutiif ta'a?", qAm: "'Taphate' (ተጫወተ) የሚለው ግሥ ለማን ይነገራል?", c: ["Garee dhiiraa (Inni) / ለእሱ (ለወንድ)", "Ishee / ለእሷ", "Isaan / ለእነሱ", "Nuyi / ለእኛ"], k: "A", exAm: "'Taphate' (ተጫወተ) ለነጠላ ወንድ ጾታ (Inni) ይነገራል።", exEn: "'Taphate' is the past tense verb conjugated for third-person singular masculine." },
+            { id: 104, category: "Phonetics", qA: "104. Jecha 'Guyyaa' jedhu uumamaan sagalee akkamiiti?", qAm: "'Guyyaa' የሚለው ቃል በተፈጥሮው ምን ዓይነት ድምፅ አለው?", c: ["Sagalee jabaa / ጠባቅ ድምፅ", "Sagalee laafaa / ላላ ያለ ድምፅ", "Dheeraa qofa / ረጅም ብቻ", "Gabaabaa qofa / አጭር ብቻ"], k: "A", exAm: "'yy' ድርብ ተነባቢ ስላለው ጠባቅ ድምፅ (Sagalee jabaa) አለው።", exEn: "The doubled consonant 'yy' gives 'Guyyaa' a heavy/geminated sound." },
+            { id: 105, category: "Grammar", qA: "105. Hima 'Ati kitaaba ____' jedhu keessatti xumurri sirriin kam?", qAm: "'አንተ መጽሐፍ ____' በሚለው ዓረፍተ ነገር ውስጥ ትክክለኛው ማጠናቀቂያ ምንድነው?", c: ["dubbiste / አነበብክ", "dubbifne / አነበብን", "dubbisan / አነበቡ", "dubbiste / አነበብክ/ሽ"], k: "A", exAm: "'Ati' (አንተ/አንቺ) ከሚለው ጋር 'dubbiste' ይሄዳል።", exEn: "Subject pronoun 'Ati' (you) conjugates with verb 'dubbiste'." },
+            { id: 106, category: "Syllables", qA: "106. Jechi 'Ayyaana' jedhu silablii meeqa qaba?", qAm: "'Ayyaana' የሚለው ቃል ስንት ሲላብል አለው?", c: ["Sadii / ሶስት", "Afur / አራት", "Lama / ሁለት", "Shan / አምስት"], k: "A", exAm: "አይ-ያ-ና (Ay-yaa-na) ሶስት (Sadii) ሲላብሎች አሉት።", exEn: "'Ayyaana' segmentates into exactly three syllables." },
+            { id: 107, category: "Grammar", qA: "107. Maqaa dhuunfaa magaalota Ethiopia argisiisu filadhu.", qAm: "የኢትዮጵያ ከተማን የሚያሳይ የተጸውዖ ስም መርጠህ አውጣ።", c: ["Finfinnee / ፊንፊኔ", "Magaalaa / ከተማ", "Laggeen / ወንዞች", "Muka / ዛፍ"], k: "A", exAm: "ፊንፊኔ (Finfinnee) የተወሰነ ከተማን የሚገልጽ የተጸውዖ ስም ነው።", exEn: "'Finfinnee' is a proper noun referring to the capital city." },
+            { id: 108, category: "Grammar", qA: "108. Hima 'Inni jabaa ____ deeme.' jedhu eessatti guutama?", qAm: "'እሱ ጠንካራ ____ ሄደ።' በሚለው ዓረፍተ ነገር ውስጥ የሚገባው ምንድነው?", c: ["ta'ee / ሆኖ", "malee / ነገር ግን", "fi / እና", "waan / ስለ"], k: "A", exAm: "'ta'ee' (ሆኖ) የሚለው ቃል ሁኔታን ለመግለጽ ይገባል።", exEn: "'ta'ee' means 'being / becoming', fitting the context." },
+            { id: 109, category: "Hygiene & Safety", qA: "109. Qulqullina naannoo eeggachuun faayidaa maal qaba?", qAm: "የአካባቢ ንፅህናን መጠበቅ ምን ጥቅም አለው?", c: ["Dhukkuba ittisa / በሽታን ይከላከላል", "Dhukkuba fida / በሽታ ያመጣል", "Kosii baay'isa / ቆሻሻ ያበዛል", "Faalama fida / ብክለት ያመጣል"], k: "A", exAm: "ንፅህና መጠበቅ በሽታን ይከላከላል (Dhukkuba ittisa)።", exEn: "Maintaining environmental cleanliness prevents disease transmission." },
+            { id: 110, category: "Vocabulary", qA: "110. Jecha 'Farda' jedhu garee maalii jala seena?", qAm: "'Farda' (ፈረስ) የሚለው ቃል ከምን ይመደባል?", c: ["Beellada manaa / የቤት እንስሳ", "Beellada diidaa / የዱር እንስሳ", "Maqaa dhuunfaa / የተጸውዖ ስም", "Gocha / ግሥ"], k: "A", exAm: "ፈረስ የቤት እንስሳ (Beellada manaa) ተብሎ ይመደባል።", exEn: "'Farda' (horse) is domestic, hence categorised as Beellada manaa." },
+            { id: 111, category: "Grammar", qA: "111. Hima 'Barattoonni daredhaa _____' jedhu sirriitti guuti.", qAm: "'ተማሪዎች ከክፍል _____' የሚለውን በትክክል ሙሉ ሳትሳሳት።", c: ["ba'an / ወጡ", "ba'e / ወጣ", "baate / ወጣች", "baane / ወጣን"], k: "A", exAm: "ብዙ ቁጥር ሰዋሰው መሠረት 'Barattoonni' ከሚለው ጋር 'ba'an' (ወጡ) ይሄዳል።", exEn: "Plural subject 'Barattoonni' (students) requires plural verb 'ba'an'." },
+            { id: 112, category: "Phonetics", qA: "112. Jecha 'Haadha' jedhu uumamaan sagalee akkamiiti?", qAm: "'Haadha' የሚለው ቃል በተፈጥሮው ምን ዓይነት ድምፅ አለው?", c: ["Sagalee dheeraa / ረጅም አናባቢ (Vowel 'aa')", "Sagalee gabaabaa / አጭር አናባቢ", "Sagalee jabaa / ጠባቅ ድምፅ", "Laafaa qofa / ላላ ያለ ብቻ"], k: "A", exAm: "'aa' ስለሚጠቀም ረጅም አናባቢ (Sagalee dheeraa) ድምፅ አለው።", exEn: "'Haadha' contains double vowel 'aa', designating it as a long vowel." },
+            { id: 113, category: "Grammar", qA: "113. Hima ajajaa eeyyantaa daree keessatti barsiisaan fayyadamu kam?", qAm: "ክፍል ውስጥ መምህር የሚጠቀመው አዎንታዊ ትዕዛዝ የትኛው ነው?", c: ["Kitaaba keessan banaa! / መጽሐፋችሁን ክፈቱ!", "Hin dubbisinaa! / አታንቡ!", "Kosii gataa! / ቆሻሻ ጣሉ!", "Iyyama dhabu / ፍቃድ ማጣት"], k: "A", exAm: "'Kitaaba keessan banaa!' መምህር ክፍል ውስጥ የሚሰጠው አዎንታዊ ትዕዛዝ ነው።", exEn: "'Kitaaba keessan banaa!' (Open your books) is a positive classroom instruction." },
+            { id: 114, category: "Syllables", qA: "114. Jecha 'Saree' jedhu silablii meeqa qaba?", qAm: "'Saree' የሚለው ቃል ስንት ሲላብል አለው?", c: ["Lama / ሁለት", "Sadii / ሶስት", "Tokko / አንድ", "Afur / አራት"], k: "A", exAm: "ሳ-ሬ (Sa-ree) ሁለት (Lama) ሲላብሎች አሉት።", exEn: "'Saree' (dog) is made of two syllables: Sa-ree." },
+            { id: 115, category: "Grammar", qA: "115. Hima 'Isan bishaan xuraawaa hin _____' jedhu maaliin xumurama?", qAm: "'እነሱ የቆሸሸ ውሃ አይ _____' የሚለው በምን ይጠናቀቃል?", c: ["dhugan / አይጠጡም", "dhugne / አልጠጣንም", "dhugdu / አትጠጪም", "dhuge / ጠጣ"], k: "A", exAm: "'Isaan' ከሚለው ጋር 'hin dhugan' (አይጠጡም) የሚለው ይሄዳል።", exEn: "'Isaan' (they) triggers third-person plural negative verb 'dhugan'." },
+            { id: 116, category: "Hygiene & Safety", qA: "116. Qeensa gabaabsuun garee qulqullina kam jala seena?", qAm: "ጥፍርን መቁረጥ ከየትኛው የንፅህና ክፍል ይመደባል?", c: ["Qulqullina dhuunfaa / የግል ንፅህና", "Qulqullina naannoo / የአካባቢ ንፅህና", "Kosii / ቆሻሻ", "Xuraawaa / እድፍ"], k: "A", exAm: "ጥፍርን መቁረጥ የግል ንፅህና (Qulqullina dhuunfaa) አካል ነው።", exEn: "Trimming nails falls under personal body hygiene (Qulqullina dhuunfaa)." },
+            { id: 117, category: "Vocabulary", qA: "117. Jecha 'Wasiila' jedhu hiikni isaa maali?", qAm: "'Wasiila' የሚለው ቃል ትርጉም ምንድነው?", c: ["የአባት ወንድም (አጎት) / Wasiila", "የእናት ወንድም / Eessuma", "የአባት እህት / Adaadaa", "የእናት እህት / Haboo"], k: "A", exAm: "'Wasiila' ማለት የአባት ወንድም (አጎት) ማለት ነው።", exEn: "'Wasiila' translates precisely to paternal uncle." },
+            { id: 118, category: "Hygiene & Safety", qA: "118. Sararri daandii miilaa dibamuun isaa faayidaa maalii qaba?", qAm: "የእግረኛ ማቋረጫ መስመር መሳሉ ምን ጥቅም አለው?", c: ["Balaan konkolaataa akka hir'atu / የመኪና አደጋ እንዲቀንስ", "Konkolaataa akka saffisu / መኪና እንዲፈጥን", "Bareedina qofa / ለውበት ብቻ", "Magaalaa guutuuf / ከተማውን ለመሙላት"], k: "A", exAm: "የእግረኛ መስመር የመኪና አደጋዎችን ለመቀነስ (balaan akka hir'atu) ይጠቅማል።", exEn: "Pedestrian crosswalks are designed to decrease automobile accidents." },
+            { id: 119, category: "Phonetics", qA: "119. Jecha 'Hiriyyummaa' jedhu keessatti qubeen 'mm' maal agarsiisa?", qAm: "'Hiriyyummaa' በሚለው ቃል ውስጥ 'mm' የሚለው ፊደል ምንን ያሳያል?", c: ["Sagalee jabaa / ጠባቅ ድምፅ (Gemination)", "Sagalee laafaa / ላላ ያለ ድምፅ", "Sagalee dheeraa / ረጅም ድምፅ", "Gabaabaa / አጭር ድምፅ"], k: "A", exAm: "'mm' የሚለው ድርብ ተነባቢ ጠባቅ ድምፅን (Sagalee jabaa) ያሳያል።", exEn: "Double 'mm' represents geminated/heavy consonant sound (Sagalee jabaa)." },
+            { id: 120, category: "Grammar", qA: "120. Hima 'Nuyi barattoota kutaa _____ ti.' jedhu sirriitti guuti.", qAm: "'እኛ የክፍል _____ ተማሪዎች ነን።' በትክክል ሙሉ ሳትሳሳት።", c: ["jaa'affaa / ስድስተኛ (Grade 6)", "shanaffaa / አምስተኛ", "torbaffaa / ሰባተኛ", "saddettaffaa / ስምንተኛ"], k: "A", exAm: "ስድስተኛ ክፍል 'jaa'affaa' ይባላል። እኛ የ6ኛ ክፍል ተማሪዎች ነን።", exEn: "'jaa'affaa' represents the ordinal number sixth (Grade 6)." }
+        ];
+
+        // Combine base arrays programmatically to reach absolute target of 120 questions
+        questionDataRaw.forEach(item => {
+            // Form standard structures
+            const formattedChoices = item.c.map((choiceText, index) => {
+                const keys = ["A", "B", "C", "D"];
+                const splitText = choiceText.split(" / ");
+                return {
+                    key: keys[index],
+                    textAfan: splitText[0] || "",
+                    textAmharic: splitText[1] || ""
+                };
+            });
+
+            questionsDB.push({
+                id: item.id,
+                category: item.category,
+                questionAfan: item.qA,
+                questionAmharic: item.qAm,
+                choices: formattedChoices,
+                correctKey: item.k,
+                expAmharic: item.exAm,
+                expEnglish: item.exEn
+            });
+        });
+
+        // Application State State Variables
+        let currentQuestionIdx = 0;
+        let selectedAnswers = {}; // Map of question ID -> chosen Key
+        let isStarted = false;
+        let timeRemaining = 3600; // 60 minutes in seconds
+        let timerInterval = null;
+        let speechSynth = window.speechSynthesis;
+        let speechUtterance = null;
+
+        // Document Onload Trigger
+        window.addEventListener('load', () => {
+            initSpeechVoices();
+            buildNavigationMatrix();
+        });
+
+        // Initialize speech synthesis voices
+        function initSpeechVoices() {
+            if (!speechSynth) return;
+            // Populating voices when available
+            const populateVoices = () => {
+                const voiceSelect = document.getElementById('voice-select');
+                voiceSelect.innerHTML = '';
+                const voices = speechSynth.getVoices();
+                
+                // Prioritize UK English voices for "British accent"
+                const ukVoices = voices.filter(v => v.lang.includes('GB') || v.lang.includes('gb'));
+                const usVoices = voices.filter(v => v.lang.includes('US') || v.lang.includes('us'));
+                const otherEn = voices.filter(v => v.lang.startsWith('en') && !ukVoices.includes(v) && !usVoices.includes(v));
+
+                const finalVoices = [...ukVoices, ...usVoices, ...otherEn];
+
+                if (finalVoices.length === 0) {
+                    const opt = document.createElement('option');
+                    opt.value = 'default';
+                    opt.textContent = 'System Default Voice';
+                    voiceSelect.appendChild(opt);
+                } else {
+                    finalVoices.forEach((voice, idx) => {
+                        const opt = document.createElement('option');
+                        opt.value = voice.name;
+                        opt.textContent = `${voice.name} (${voice.lang})`;
+                        if (voice.lang.includes('GB')) opt.selected = true; // Default to British
+                        voiceSelect.appendChild(opt);
+                    });
+                }
+            };
+
+            populateVoices();
+            if (speechSynth.onvoiceschanged !== undefined) {
+                speechSynth.onvoiceschanged = populateVoices;
+            }
+        }
+
+        // Build question navigation list
+        function buildNavigationMatrix() {
+            const container = document.getElementById('question-matrix');
+            container.innerHTML = '';
+            for (let i = 0; i < 120; i++) {
+                const btn = document.createElement('button');
+                btn.id = `matrix-btn-${i + 1}`;
+                btn.className = `w-10 h-10 rounded-xl text-xs font-bold transition flex items-center justify-center border border-slate-200 bg-slate-50 text-slate-500 hover:bg-slate-100`;
+                btn.textContent = i + 1;
+                btn.onclick = () => jumpToQuestion(i);
+                container.appendChild(btn);
+            }
+        }
+
+        // Jump directly to targeted question index
+        function jumpToQuestion(idx) {
+            if (!isStarted) {
+                showToast("Please start the assessment first!", "warning");
+                return;
+            }
+            currentQuestionIdx = idx;
+            renderActiveQuestion();
+            updateNavigationHighlighting();
+        }
+
+        // Start Assessment logic
+        function startAssessment() {
+            const name = document.getElementById('student-name').value.trim();
+            const idNo = document.getElementById('student-id').value.trim();
+
+            if (!name || !idNo) {
+                showToast("Please provide your Name and ID to proceed.", "error");
+                return;
+            }
+
+            isStarted = true;
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('quiz-workspace').classList.remove('hidden');
+            document.getElementById('nav-matrix-container').classList.remove('hidden');
+            document.getElementById('btn-start').disabled = true;
+            document.getElementById('btn-start').textContent = "Assessment In Progress...";
+            document.getElementById('student-name').disabled = true;
+            document.getElementById('student-id').disabled = true;
+
+            renderActiveQuestion();
+            startCountdownTimer();
+            showToast("Assessment started! Good luck.", "success");
+        }
+
+        // Start 60 minutes countdown
+        function startCountdownTimer() {
+            timerInterval = setInterval(() => {
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    autoSubmitAssessment();
+                } else {
+                    timeRemaining--;
+                    const minutes = Math.floor(timeRemaining / 60);
+                    const seconds = timeRemaining % 60;
+                    document.getElementById('timer').innerHTML = `
+                        <i class="fa-regular fa-clock"></i> Time: ${minutes}m ${seconds < 10 ? '0' : ''}${seconds}s
+                    `;
+                }
+            }, 1000);
+        }
+
+        // Render current active question to workspace UI
+        function renderActiveQuestion() {
+            if (currentQuestionIdx < 0 || currentQuestionIdx >= 120) return;
+            
+            const q = questionsDB[currentQuestionIdx];
+            
+            // Text values
+            document.getElementById('q-category').textContent = q.category;
+            document.getElementById('q-afan').textContent = q.questionAfan;
+            document.getElementById('q-amharic').textContent = q.questionAmharic;
+            document.getElementById('question-indicator').textContent = `Question ${currentQuestionIdx + 1} of 120`;
+            
+            // Progress Calculation
+            const percent = Math.round(((currentQuestionIdx + 1) / 120) * 100);
+            document.getElementById('percentage-indicator').textContent = `${percent}% complete`;
+            document.getElementById('progress-bar-fill').style.width = `${percent}%`;
+
+            // Clear choices container & rebuild
+            const choicesContainer = document.getElementById('choices-container');
+            choicesContainer.innerHTML = '';
+
+            const hasAnswered = selectedAnswers.hasOwnProperty(q.id);
+            const savedChoice = selectedAnswers[q.id];
+
+            q.choices.forEach(c => {
+                const choiceBtn = document.createElement('button');
+                choiceBtn.className = `p-4 rounded-2xl border text-left flex items-start gap-3 transition duration-150 relative group w-full ${
+                    hasAnswered 
+                    ? 'cursor-default' 
+                    : 'hover:bg-teal-50/50 hover:border-teal-400 border-slate-200'
+                }`;
+                choiceBtn.disabled = hasAnswered;
+                choiceBtn.onclick = () => selectChoice(q.id, c.key);
+
+                // Design standard badge marker
+                let badgeClass = "bg-slate-100 text-slate-600 border-slate-200 group-hover:bg-teal-100 group-hover:text-teal-700";
+                
+                if (hasAnswered) {
+                    if (c.key === q.correctKey) {
+                        badgeClass = "bg-emerald-500 text-white border-emerald-600";
+                        choiceBtn.classList.add('bg-emerald-50/50', 'border-emerald-500');
+                    } else if (c.key === savedChoice) {
+                        badgeClass = "bg-rose-500 text-white border-rose-600";
+                        choiceBtn.classList.add('bg-rose-50/50', 'border-rose-500');
+                    } else {
+                        badgeClass = "bg-slate-100 text-slate-400 border-slate-200 opacity-60";
+                        choiceBtn.classList.add('opacity-60');
+                    }
+                }
+
+                choiceBtn.innerHTML = `
+                    <span class="w-7 h-7 shrink-0 rounded-lg flex items-center justify-center font-bold text-sm border ${badgeClass}">
+                        ${c.key}
+                    </span>
+                    <div>
+                        <span class="block font-bold text-slate-800 text-sm md:text-base">${c.textAfan}</span>
+                        <span class="block text-xs md:text-sm text-slate-500 font-medium">${c.textAmharic}</span>
+                    </div>
+                `;
+                choicesContainer.appendChild(choiceBtn);
+            });
+
+            // Handle Explanations displaying conditions
+            const explanationBox = document.getElementById('explanation-box');
+            if (hasAnswered) {
+                document.getElementById('exp-amharic').textContent = q.expAmharic;
+                document.getElementById('exp-english').textContent = q.expEnglish;
+                explanationBox.classList.remove('hidden');
+            } else {
+                explanationBox.classList.add('hidden');
+            }
+
+            // Adjust navigation control buttons text/labels
+            const nextBtn = document.getElementById('btn-next');
+            if (currentQuestionIdx === 119) {
+                nextBtn.innerHTML = `Submit Exam <i class="fa-solid fa-square-check"></i>`;
+                nextBtn.className = "px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white transition font-bold text-sm flex items-center gap-2";
+            } else {
+                nextBtn.innerHTML = `Next <i class="fa-solid fa-arrow-right"></i>`;
+                nextBtn.className = "px-6 py-3 rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition font-bold text-sm flex items-center gap-2";
+            }
+
+            updateNavigationHighlighting();
+        }
+
+        // On option selected handler
+        function selectChoice(questionId, selectedKey) {
+            if (selectedAnswers.hasOwnProperty(questionId)) return; // Prevent re-clicks
+            
+            selectedAnswers[questionId] = selectedKey;
+            
+            // Play correct/incorrect audio feed or visual flash
+            const q = questionsDB.find(x => x.id === questionId);
+            if (selectedKey === q.correctKey) {
+                showToast("Correct Answer! / ትክክለኛ ምላሽ!", "success");
+            } else {
+                showToast("Incorrect / የተሳሳተ ምላሽ", "error");
+            }
+
+            // Re-render UI to show explanations & disable choices
+            renderActiveQuestion();
+            updateAnsweredCount();
+        }
+
+        // Track answered questions count
+        function updateAnsweredCount() {
+            const count = Object.keys(selectedAnswers).length;
+            document.getElementById('answered-count').textContent = `${count}/120`;
+        }
+
+        // Highlight Active & Answered indexes on matrix grid
+        function updateNavigationHighlighting() {
+            for (let i = 1; i <= 120; i++) {
+                const btn = document.getElementById(`matrix-btn-${i}`);
+                if (!btn) continue;
+
+                const qId = i; // Questions IDs map 1 to 120 directly
+                const hasAnswered = selectedAnswers.hasOwnProperty(qId);
+                const isCurrent = (currentQuestionIdx === i - 1);
+
+                btn.className = `w-10 h-10 rounded-xl text-xs font-bold transition flex items-center justify-center border`;
+
+                if (isCurrent) {
+                    btn.classList.add('bg-teal-600', 'text-white', 'border-teal-700', 'ring-2', 'ring-teal-500/20');
+                } else if (hasAnswered) {
+                    const q = questionsDB.find(x => x.id === qId);
+                    if (selectedAnswers[qId] === q.correctKey) {
+                        btn.classList.add('bg-emerald-500', 'text-white', 'border-emerald-600');
+                    } else {
+                        btn.classList.add('bg-rose-500', 'text-white', 'border-rose-600');
+                    }
+                } else {
+                    btn.classList.add('bg-slate-50', 'text-slate-500', 'border-slate-200', 'hover:bg-slate-100');
+                }
+            }
+        }
+
+        // Next navigation handler
+        function navigateNext() {
+            if (currentQuestionIdx === 119) {
+                // Final submission trigger
+                confirmSubmission();
+                return;
+            }
+            currentQuestionIdx++;
+            renderActiveQuestion();
+        }
+
+        // Back navigation handler
+        function navigatePrevious() {
+            if (currentQuestionIdx === 0) {
+                showToast("This is the first question.", "info");
+                return;
+            }
+            currentQuestionIdx--;
+            renderActiveQuestion();
+        }
+
+        // Skip handler
+        function skipQuestion() {
+            if (currentQuestionIdx === 119) {
+                showToast("Cannot skip the final question. Submit instead.", "warning");
+                return;
+            }
+            currentQuestionIdx++;
+            renderActiveQuestion();
+            showToast("Question skipped.", "info");
+        }
+
+        // Confirm submissions dialog
+        function confirmSubmission() {
+            const unanswered = 120 - Object.keys(selectedAnswers).length;
+            let msg = "Are you sure you want to submit your exam?";
+            if (unanswered > 0) {
+                msg += ` You have ${unanswered} unanswered questions left.`;
+            }
+            
+            if (confirm(msg)) {
+                submitAssessment();
+            }
+        }
+
+        // Submit Assessment
+        function submitAssessment() {
+            clearInterval(timerInterval);
+            isStarted = false;
+
+            // Calculations
+            let correctCount = 0;
+            questionsDB.forEach(q => {
+                if (selectedAnswers[q.id] === q.correctKey) {
+                    correctCount++;
+                }
+            });
+
+            const gradePercent = Math.round((correctCount / 120) * 100);
+            
+            // Render results
+            document.getElementById('display-score').textContent = `${correctCount} / 120`;
+            document.getElementById('display-percentage').textContent = `${gradePercent}% Grade`;
+
+            // Metadata card
+            const studentName = document.getElementById('student-name').value || "Guest Candidate";
+            const studentId = document.getElementById('student-id').value || "N/A";
+            const timeSpentMinutes = 60 - Math.ceil(timeRemaining / 60);
+
+            document.getElementById('summary-name').textContent = studentName;
+            document.getElementById('summary-id').textContent = studentId;
+            document.getElementById('summary-time').textContent = `${timeSpentMinutes} mins`;
+            
+            const statusBadge = document.getElementById('summary-status');
+            if (gradePercent >= 50) {
+                statusBadge.textContent = "PASS";
+                statusBadge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800";
+            } else {
+                statusBadge.textContent = "FAIL";
+                statusBadge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800";
+            }
+
+            // Hide workspace, render results board
+            document.getElementById('quiz-workspace').classList.add('hidden');
+            document.getElementById('nav-matrix-container').classList.add('hidden');
+            document.getElementById('score-screen').classList.remove('hidden');
+
+            // Build teacher detailed panel log
+            buildTeacherAuditList();
+
+            showToast("Assessment finalized successfully!", "success");
+        }
+
+        // Automatic submission upon timeout
+        function autoSubmitAssessment() {
+            showToast("Time has expired! Submitting automatically.", "error");
+            submitAssessment();
+        }
+
+        // Render Teacher detailed panel of performance
+        function buildTeacherAuditList() {
+            const container = document.getElementById('teacher-audit-list');
+            container.innerHTML = '';
+
+            questionsDB.forEach(q => {
+                const choiceTextSelected = selectedAnswers[q.id] 
+                    ? q.choices.find(c => c.key === selectedAnswers[q.id]) 
+                    : null;
+                const correctChoiceText = q.choices.find(c => c.key === q.correctKey);
+
+                const div = document.createElement('div');
+                const isCorrect = (selectedAnswers[q.id] === q.correctKey);
+                
+                div.className = `p-4 rounded-xl border text-xs space-y-2 ${
+                    isCorrect ? 'bg-emerald-50/40 border-emerald-200' : 'bg-rose-50/40 border-rose-200'
+                }`;
+
+                div.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <span class="font-bold text-slate-800">Q${q.id} - ${q.category}</span>
+                        <span class="font-extrabold px-2.5 py-1 rounded text-[10px] uppercase ${
+                            isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                        }">
+                            ${isCorrect ? 'Correct / ልክ' : 'Incorrect / ስህተት'}
+                        </span>
+                    </div>
+                    <p class="text-slate-600 font-semibold">${q.questionAfan}</p>
+                    <div class="grid grid-cols-2 gap-4 pt-1">
+                        <div>
+                            <span class="block text-slate-400 font-bold uppercase text-[9px]">Student Chosen Option</span>
+                            <span class="text-slate-700 font-medium">${
+                                choiceTextSelected 
+                                ? `(${choiceTextSelected.key}) ${choiceTextSelected.textAfan} / ${choiceTextSelected.textAmharic}` 
+                                : 'No Response / አልተመለሰም'
+                            }</span>
+                        </div>
+                        <div>
+                            <span class="block text-slate-400 font-bold uppercase text-[9px]">Correct Answer Keys</span>
+                            <span class="text-emerald-700 font-bold">(${correctChoiceText.key}) ${correctChoiceText.textAfan} / ${correctChoiceText.textAmharic}</span>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Send results via mailto
+        function sendScoreEmail() {
+            const name = document.getElementById('student-name').value || "Guest Candidate";
+            const idNo = document.getElementById('student-id').value || "N/A";
+            
+            let correctCount = 0;
+            questionsDB.forEach(q => {
+                if (selectedAnswers[q.id] === q.correctKey) {
+                    correctCount++;
+                }
+            });
+            const gradePercent = Math.round((correctCount / 120) * 100);
+            const timeSpentMinutes = 60 - Math.ceil(timeRemaining / 60);
+
+            const emailDestination = "mesayferedegn2@gmail.com";
+            const subject = encodeURIComponent(`Grade 6 Afan Oromo Assessment Results: ${name} (ID: ${idNo})`);
+            
+            let bodyText = `GRADE 6 AFAN OROMO CURRICULUM ASSESSMENT RESULTS\n`;
+            bodyText += `===============================================\n\n`;
+            bodyText += `Student Full Name: ${name}\n`;
+            bodyText += `Student ID Number: ${idNo}\n`;
+            bodyText += `Final Grade Score: ${correctCount} / 120 (${gradePercent}%)\n`;
+            bodyText += `Time Consumed: ${timeSpentMinutes} Minutes\n\n`;
+            bodyText += `DETAILED REPORT CARD BREAKDOWN:\n`;
+            bodyText += `-----------------------------------------------\n`;
+
+            questionsDB.forEach(q => {
+                const answer = selectedAnswers[q.id] || "No Answer";
+                const isCorrect = answer === q.correctKey ? "CORRECT" : "INCORRECT";
+                bodyText += `Q${q.id}: Candidate Answered: [${answer}] | Correct Key: [${q.correctKey}] -> ${isCorrect}\n`;
+            });
+
+            const body = encodeURIComponent(bodyText);
+            window.location.href = `mailto:${emailDestination}?subject=${subject}&body=${body}`;
+        }
+
+        // Toggle visibility of teacher's logs
+        function toggleTeacherPanel() {
+            const panel = document.getElementById('teacher-audit-panel');
+            panel.classList.toggle('hidden');
+        }
+
+        // Narrator Text To Speech execution
+        function readQuestion() {
+            if (!speechSynth) {
+                showToast("Speech synthesis not supported in this browser.", "warning");
+                return;
+            }
+
+            speechSynth.cancel(); // Stop any active reading
+
+            const q = questionsDB[currentQuestionIdx];
+            // Format spoken string elegantly
+            const textToSpeak = `${q.questionAfan}. Options are: A, ${q.choices[0].textAfan}. B, ${q.choices[1].textAfan}. C, ${q.choices[2].textAfan}. D, ${q.choices[3].textAfan}.`;
+
+            speechUtterance = new SpeechSynthesisUtterance(textToSpeak);
+            
+            const selectedVoiceName = document.getElementById('voice-select').value;
+            const voices = speechSynth.getVoices();
+            const matchedVoice = voices.find(v => v.name === selectedVoiceName);
+            if (matchedVoice) {
+                speechUtterance.voice = matchedVoice;
+            }
+            
+            speechUtterance.rate = 0.9; // Natural paced speaking rate
+            speechSynth.speak(speechUtterance);
+            
+            showToast("Narrator speaking...", "info");
+        }
+
+        function toggleNarration() {
+            if (speechSynth.speaking) {
+                speechSynth.cancel();
+                showToast("Narration paused.", "info");
+            } else {
+                readQuestion();
+            }
+        }
+
+        // Toast Messages Notifications helper
+        function showToast(message, type = "info") {
+            const toast = document.createElement('div');
+            toast.className = `fixed bottom-6 right-6 px-5 py-3.5 rounded-2xl shadow-xl text-white font-bold text-xs flex items-center gap-2.5 z-50 transform translate-y-10 opacity-0 transition duration-300`;
+            
+            let bg = "bg-slate-800";
+            let icon = "fa-circle-info";
+            if (type === "success") { bg = "bg-emerald-600"; icon = "fa-circle-check"; }
+            if (type === "error") { bg = "bg-rose-600"; icon = "fa-circle-xmark"; }
+            if (type === "warning") { bg = "bg-amber-600"; icon = "fa-triangle-exclamation"; }
+
+            toast.classList.add(bg);
+            toast.innerHTML = `<i class="fa-solid ${icon} text-sm"></i> <span>${message}</span>`;
+            document.body.appendChild(toast);
+
+            // Animate In
+            setTimeout(() => {
+                toast.classList.remove('translate-y-10', 'opacity-0');
+            }, 10);
+
+            // Animate Out
+            setTimeout(() => {
+                toast.classList.add('translate-y-10', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
